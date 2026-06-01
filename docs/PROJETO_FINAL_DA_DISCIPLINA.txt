@@ -1,0 +1,18 @@
+﻿PROGRAMAÇÃO ORIENTADA A OBJETOS I
+PROJETO FINAL DA DISCIPLINA
+
+Objetivo: Aplicar os conhecimentos adquiridos na disciplina de Programação Orientada a Objetos I
+
+Requisitos:
+* Sistema de média complexidade que resolva um problema real (ex: cadastro de atendimentos de uma petshop, sistema para controle de entrega de mercadorias, jogos, etc). 
+* Apresentar um texto com a descrição do sistema: funcionalidades previstas e dados a serem manipulados.
+* Deve permitir a entrada e saída de dados 
+* Deve permitir a persistência de dados em memória utilizando uma das coleções de objeto vistas em aula
+* As classes de entidade devem implementar o padrão DAO (Data Access Object) 
+* As classes devem estar organizadas em pacotes (sugestão: MVC)
+* Deve haver pelo menos uma interface no projeto. Pode haver ou não classes abstratas.
+* Deve haver pelo menos uma relação de agregação/composição entre classes.
+* Deve haver pelo menos uma enumeração.
+* Devem ser tratadas as situações de erro e de exceção. O sistema não pode abortar durante o uso !
+* As classes devem respeitar as boas práticas de programação e o code convention
+* O código deve estar documentado, explicando o funcionamento de cada um dos métodos, os valores de entrada e retorno dos mesmos (opcional utilizar o Javadoc).
