@@ -1,20 +1,22 @@
 package dev.marcelinoteixeira.entities;
 
 public class Bebida extends ItemCardapio {
-    private int pesoEmMl;
+    private int volumeEmMl;
     private BebidaRecipiente recipiente;
 
-    public Bebida(String nome, int precoEmCentavos) {
+    public Bebida(String nome, int precoEmCentavos, int volumeEmMl, BebidaRecipiente recipiente) {
         super(nome, precoEmCentavos);
+        setVolumeEmMl(volumeEmMl);
+        setRecipiente(recipiente);
     }
 
-    public int getPesoEmMl() {
-        return pesoEmMl;
+    public int getVolumeEmMl() {
+        return volumeEmMl;
     }
 
-    public void setPesoEmMl(int pesoEmMl) {
-        if (pesoEmMl <= 0) throw new IllegalArgumentException("O valor deve ser positivo");
-        this.pesoEmMl = pesoEmMl;
+    public void setVolumeEmMl(int volumeEmMl) {
+        if (volumeEmMl <= 0) throw new IllegalArgumentException("O valor deve ser positivo");
+        this.volumeEmMl = volumeEmMl;
     }
 
     public BebidaRecipiente getRecipiente() {
