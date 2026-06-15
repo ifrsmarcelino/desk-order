@@ -6,17 +6,17 @@ import dev.marcelinoteixeira.entities.ItemCardapio;
 
 import java.util.List;
 
-public class ItemCardapioDAO extends EntityDAO<ItemCardapio> {
+public class ItemCardapioDAOBase extends BaseEntityDAO<ItemCardapio> {
 
-    private static ItemCardapioDAO instance;
+    private static ItemCardapioDAOBase instance;
 
-    private ItemCardapioDAO() {
+    private ItemCardapioDAOBase() {
         super("item-cardapio.json");
     }
 
-    public static ItemCardapioDAO getInstance() {
+    public static ItemCardapioDAOBase getInstance() {
         if (instance == null) {
-            instance = new ItemCardapioDAO();
+            instance = new ItemCardapioDAOBase();
         }
         return instance;
     }
