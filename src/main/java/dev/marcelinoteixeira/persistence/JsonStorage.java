@@ -13,11 +13,11 @@ public class JsonStorage {
 
     private JsonStorage() {}
 
-    public static <T> void save(Path path, T object) {
-        save(path, object, null);
+    public static <T> boolean save(Path path, T object) {
+        return save(path, object, null);
     }
 
-    public static <T> void save(Path path, T object, TypeReference<T> type) {
+    public static <T> boolean save(Path path, T object, TypeReference<T> type) {
         try {
             Path pasta = path.getParent();
 
@@ -34,8 +34,10 @@ public class JsonStorage {
                         .writeValue(path.toFile(), object);
             }
 
+            return true;
         } catch (IOException e) {
-            throw new RuntimeException("Erro ao salvar arquivo JSON: " + path, e);
+            System.err.println("Erro ao salvar arquivo JSON " + path + ": " + e.getMessage());
+            return false;
         }
     }
 

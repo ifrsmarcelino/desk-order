@@ -13,12 +13,16 @@ public class CardapioController {
 
     public int addComida(String nome, int precoEmCentavos, int serveQuantasPessoas, int pesoEmGramas) {
         Comida item = new Comida(nome, precoEmCentavos, serveQuantasPessoas, pesoEmGramas);
-        return itemCardapioDAO.add(item);
+        Integer id = itemCardapioDAO.add(item);
+        if (id == null) throw new IllegalStateException("Não foi possível salvar a comida");
+        return id;
     }
 
     public int addBebida(String nome, int precoEmCentavos, int volumeEmMl, BebidaRecipiente recipiente) {
         Bebida item = new Bebida(nome, precoEmCentavos, volumeEmMl, recipiente);
-        return itemCardapioDAO.add(item);
+        Integer id = itemCardapioDAO.add(item);
+        if (id == null) throw new IllegalStateException("Não foi possível salvar a bebida");
+        return id;
     }
 
     public boolean atualizarComida(int id, String nome, int precoEmCentavos, int serveQuantasPessoas, int pesoEmGramas) {

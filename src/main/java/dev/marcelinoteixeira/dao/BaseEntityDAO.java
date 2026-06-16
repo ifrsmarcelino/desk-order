@@ -25,7 +25,14 @@ public abstract class BaseEntityDAO<T> implements EntityDAO<T> {
         chave++;
         map.put(chave, item);
 
-        save();
+        if (!save()) {
+            map.remove(chave);
+            chave = map.keySet()
+                .stream()
+                .max(Integer::compareTo)
+                .orElse(0);
+            return null;
+        }
 
         return chave;
     }
@@ -35,16 +42,21 @@ public abstract class BaseEntityDAO<T> implements EntityDAO<T> {
         if (currentItem == null) return false;
 
         map.put(id, item);
-        save();
+        if (!save()) {
+            map.put(id, currentItem);
+            return false;
+        }
 
         return true;
     }
 
     public boolean remove(Integer id) {
-        boolean removido = map.remove(id) != null;
+        T removedItem = map.remove(id);
+        boolean removido = removedItem != null;
 
-        if (removido) {
-            save();
+        if (removido && !save()) {
+            map.put(id, removedItem);
+            return false;
         }
 
         return removido;
@@ -62,8 +74,8 @@ public abstract class BaseEntityDAO<T> implements EntityDAO<T> {
         return map.get(id);
     }
 
-    private void save() {
-        JsonStorage.save(file, map, type);
+    private boolean save() {
+        return JsonStorage.save(file, map, type);
     }
 
     private void load() {

@@ -106,7 +106,7 @@ public class Main {
 
             int id = cardapioController.addComida(nome, preco, serve, peso);
             pausar("Comida cadastrada com ID " + id + ".");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             pausar("Erro: " + e.getMessage());
         }
     }
@@ -121,7 +121,7 @@ public class Main {
 
             int id = cardapioController.addBebida(nome, preco, volume, recipiente);
             pausar("Bebida cadastrada com ID " + id + ".");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             pausar("Erro: " + e.getMessage());
         }
     }
@@ -156,7 +156,7 @@ public class Main {
             }
 
             pausar(atualizado ? "Item atualizado." : "Não foi possível atualizar o item.");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             pausar("Erro: " + e.getMessage());
         }
     }
@@ -183,7 +183,7 @@ public class Main {
             ArrayList<Integer> itemIds = lerIdsItens();
             int id = pedidoController.abrirPedido(mesa, itemIds);
             pausar("Pedido aberto com ID " + id + ".");
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             pausar("Erro: " + e.getMessage());
         }
     }

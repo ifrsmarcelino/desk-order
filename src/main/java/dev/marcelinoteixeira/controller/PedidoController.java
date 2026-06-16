@@ -18,7 +18,9 @@ public class PedidoController {
     public int abrirPedido(int numeroMesa, ArrayList<Integer> itemIds) {
         ArrayList<PedidoItem> itens = criarItensPedido(itemIds);
         Pedido pedido = new Pedido(numeroMesa, itens);
-        return pedidoDAO.add(pedido);
+        Integer id = pedidoDAO.add(pedido);
+        if (id == null) throw new IllegalStateException("Não foi possível salvar o pedido");
+        return id;
     }
 
     public boolean adicionarItem(int pedidoId, int itemCardapioId) {
