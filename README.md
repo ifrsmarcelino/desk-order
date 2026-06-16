@@ -1,0 +1,43 @@
+# Desk Order
+
+## Descrição do sistema
+
+O Desk Order é um sistema simples para gerenciamento de pedidos em restaurante. A proposta é organizar o fluxo de atendimento, permitindo cadastrar itens do cardápio, registrar pedidos dos clientes e acompanhar o status de preparo dos pedidos e de seus itens.
+
+O sistema funciona pelo terminal, com um menu interativo para entrada e saída de dados. As informações são mantidas em memória durante a execução e também são salvas em arquivos JSON para que possam ser carregadas novamente ao reiniciar a aplicação.
+
+## Dados manipulados
+
+O sistema manipula os seguintes dados principais:
+
+- Itens do cardápio, separados em comidas e bebidas.
+- Comidas, com nome, preço, quantidade de pessoas servidas e peso em gramas.
+- Bebidas, com nome, preço, volume em ml e tipo de recipiente.
+- Pedidos, com número da mesa, status geral e lista de itens pedidos.
+- Itens do pedido, com o item do cardápio escolhido e o status individual de preparo.
+
+## Funcionalidades implementadas
+
+- Cadastrar comidas no cardápio.
+- Cadastrar bebidas no cardápio.
+- Listar os itens do cardápio.
+- Alterar dados de um item do cardápio.
+- Remover itens do cardápio.
+- Abrir um novo pedido.
+- Adicionar itens a um pedido já existente.
+- Listar pedidos cadastrados.
+- Visualizar os detalhes de um pedido.
+- Alterar o status geral de um pedido.
+- Alterar o status de preparo de um item específico do pedido.
+- Remover pedidos.
+- Calcular e exibir o valor total de cada pedido.
+
+## Organização do projeto
+
+O código está organizado em pacotes com responsabilidades separadas:
+
+- `entities`: classes que representam os dados do sistema.
+- `dao`: classes responsáveis pelo acesso e persistência dos dados.
+- `controller`: classes que concentram as operações do sistema.
+- `view`: menu de interação com o usuário pelo terminal.
+- `persistence`: apoio para salvar e carregar dados em JSON.
