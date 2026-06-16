@@ -3,20 +3,22 @@ package dev.marcelinoteixeira.dao;
 import dev.marcelinoteixeira.entities.Bebida;
 import dev.marcelinoteixeira.entities.Comida;
 import dev.marcelinoteixeira.entities.ItemCardapio;
+import tools.jackson.core.type.TypeReference;
 
+import java.util.HashMap;
 import java.util.List;
 
-public class ItemCardapioDAOBase extends BaseEntityDAO<ItemCardapio> {
+public class ItemCardapioDAO extends BaseEntityDAO<ItemCardapio> {
 
-    private static ItemCardapioDAOBase instance;
+    private static ItemCardapioDAO instance;
 
-    private ItemCardapioDAOBase() {
-        super("item-cardapio.json");
+    private ItemCardapioDAO() {
+        super("item-cardapio.json", new TypeReference<HashMap<Integer, ItemCardapio>>() {});
     }
 
-    public static ItemCardapioDAOBase getInstance() {
+    public static ItemCardapioDAO getInstance() {
         if (instance == null) {
-            instance = new ItemCardapioDAOBase();
+            instance = new ItemCardapioDAO();
         }
         return instance;
     }

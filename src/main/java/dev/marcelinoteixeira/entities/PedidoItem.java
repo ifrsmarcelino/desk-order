@@ -2,11 +2,13 @@ package dev.marcelinoteixeira.entities;
 
 public class PedidoItem {
     private PedidoItemStatus status;
-    private final ItemCardapio item;
+    private ItemCardapio item;
+
+    public PedidoItem() {}
 
     public PedidoItem(ItemCardapio item) {
+        setItem(item);
         this.status = PedidoItemStatus.AGUARDANDO;
-        this.item = item;
     }
 
     public PedidoItemStatus getStatus() {
@@ -19,5 +21,10 @@ public class PedidoItem {
 
     public ItemCardapio getItem() {
         return item;
+    }
+
+    public void setItem(ItemCardapio item) {
+        if (item == null) throw new IllegalArgumentException("O item não pode ser nulo");
+        this.item = item;
     }
 }

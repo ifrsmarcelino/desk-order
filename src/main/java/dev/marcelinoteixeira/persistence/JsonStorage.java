@@ -11,10 +11,13 @@ public class JsonStorage {
 
     private static final ObjectMapper mapper = new ObjectMapper();
 
-    private JsonStorage() {
-    }
+    private JsonStorage() {}
 
     public static <T> void save(Path path, T object) {
+        save(path, object, null);
+    }
+
+    public static <T> void save(Path path, T object, TypeReference<T> type) {
         try {
             Path pasta = path.getParent();
 
@@ -22,8 +25,14 @@ public class JsonStorage {
                 Files.createDirectories(pasta);
             }
 
-            mapper.writerWithDefaultPrettyPrinter()
-                    .writeValue(path.toFile(), object);
+            if (type == null) {
+                mapper.writerWithDefaultPrettyPrinter()
+                        .writeValue(path.toFile(), object);
+            } else {
+                mapper.writerFor(type)
+                        .withDefaultPrettyPrinter()
+                        .writeValue(path.toFile(), object);
+            }
 
         } catch (IOException e) {
             throw new RuntimeException("Erro ao salvar arquivo JSON: " + path, e);
@@ -39,7 +48,9 @@ public class JsonStorage {
             return mapper.readValue(path.toFile(), type);
 
         } catch (Exception e) {
-            throw new RuntimeException("Erro ao carregar arquivo JSON: " + path, e);
+            System.err.println("Aviso: não foi possível carregar " + path + ": " + e.getMessage());
+            System.err.println("Iniciando com dados vazios.");
+            return defaultValue;
         }
     }
 

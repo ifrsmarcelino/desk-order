@@ -4,6 +4,8 @@ public class Bebida extends ItemCardapio {
     private int volumeEmMl;
     private BebidaRecipiente recipiente;
 
+    public Bebida() {}
+
     public Bebida(String nome, int precoEmCentavos, int volumeEmMl, BebidaRecipiente recipiente) {
         super(nome, precoEmCentavos);
         setVolumeEmMl(volumeEmMl);

@@ -6,15 +6,18 @@ import tools.jackson.core.type.TypeReference;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Map;
 
 public abstract class BaseEntityDAO<T> implements EntityDAO<T> {
 
     private HashMap<Integer, T> map;
     private Integer chave = 0;
     private final Path file;
+    private final TypeReference<HashMap<Integer, T>> type;
 
-    public BaseEntityDAO(String path) {
+    public BaseEntityDAO(String path, TypeReference<HashMap<Integer, T>> type) {
         file = Path.of("data", path);
+        this.type = type;
         load();
     }
 
@@ -51,18 +54,22 @@ public abstract class BaseEntityDAO<T> implements EntityDAO<T> {
         return map.values();
     }
 
+    public Map<Integer, T> listWithIds() {
+        return new HashMap<>(map);
+    }
+
     public T find(Integer id) {
         return map.get(id);
     }
 
     private void save() {
-        JsonStorage.save(file, map);
+        JsonStorage.save(file, map, type);
     }
 
     private void load() {
         map = JsonStorage.load(
             file,
-            new TypeReference<>() {},
+            type,
             new HashMap<>()
         );
 

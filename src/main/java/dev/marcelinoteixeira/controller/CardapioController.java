@@ -1,14 +1,46 @@
 package dev.marcelinoteixeira.controller;
 
-import dev.marcelinoteixeira.dao.ItemCardapioDAOBase;
+import dev.marcelinoteixeira.dao.ItemCardapioDAO;
+import dev.marcelinoteixeira.entities.Bebida;
+import dev.marcelinoteixeira.entities.BebidaRecipiente;
 import dev.marcelinoteixeira.entities.Comida;
+import dev.marcelinoteixeira.entities.ItemCardapio;
+
+import java.util.Map;
 
 public class CardapioController {
-    private final ItemCardapioDAOBase itemCardapioDAO = ItemCardapioDAOBase.getInstance();
+    private final ItemCardapioDAO itemCardapioDAO = ItemCardapioDAO.getInstance();
 
-    int addComida(String nome, int precoEmCentavos, int serveQuantasPessoas, int pesoEmGramas) {
+    public int addComida(String nome, int precoEmCentavos, int serveQuantasPessoas, int pesoEmGramas) {
         Comida item = new Comida(nome, precoEmCentavos, serveQuantasPessoas, pesoEmGramas);
         return itemCardapioDAO.add(item);
+    }
+
+    public int addBebida(String nome, int precoEmCentavos, int volumeEmMl, BebidaRecipiente recipiente) {
+        Bebida item = new Bebida(nome, precoEmCentavos, volumeEmMl, recipiente);
+        return itemCardapioDAO.add(item);
+    }
+
+    public boolean atualizarComida(int id, String nome, int precoEmCentavos, int serveQuantasPessoas, int pesoEmGramas) {
+        Comida item = new Comida(nome, precoEmCentavos, serveQuantasPessoas, pesoEmGramas);
+        return itemCardapioDAO.update(id, item);
+    }
+
+    public boolean atualizarBebida(int id, String nome, int precoEmCentavos, int volumeEmMl, BebidaRecipiente recipiente) {
+        Bebida item = new Bebida(nome, precoEmCentavos, volumeEmMl, recipiente);
+        return itemCardapioDAO.update(id, item);
+    }
+
+    public boolean removerItem(int id) {
+        return itemCardapioDAO.remove(id);
+    }
+
+    public ItemCardapio buscarItem(int id) {
+        return itemCardapioDAO.find(id);
+    }
+
+    public Map<Integer, ItemCardapio> listarItens() {
+        return itemCardapioDAO.listWithIds();
     }
 
 }

@@ -1,8 +1,18 @@
 package dev.marcelinoteixeira.entities;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "tipo")
+@JsonSubTypes({
+    @JsonSubTypes.Type(value = Comida.class, name = "COMIDA"),
+    @JsonSubTypes.Type(value = Bebida.class, name = "BEBIDA")
+})
 public abstract class ItemCardapio {
     private String nome;
     private int precoEmCentavos;
+
+    protected ItemCardapio() {}
 
     public ItemCardapio(String nome, int precoEmCentavos) {
         setNome(nome);

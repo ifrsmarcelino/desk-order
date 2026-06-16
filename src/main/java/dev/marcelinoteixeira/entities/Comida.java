@@ -4,6 +4,8 @@ public class Comida extends ItemCardapio {
     private int serveQuantasPessoas;
     private int pesoEmGramas;
 
+    public Comida() {}
+
     public Comida(String nome, int precoEmCentavos, int serveQuantasPessoas, int pesoEmGramas) {
         super(nome, precoEmCentavos);
         setServeQuantasPessoas(serveQuantasPessoas);
