@@ -18,11 +18,22 @@ import java.util.Map;
 import java.util.Scanner;
 import java.util.TreeMap;
 
+/**
+ * View de console responsável pela interação com o usuário.
+ */
 public class ConsoleMenu {
     private final Scanner scanner = new Scanner(System.in);
     private final CardapioController cardapioController = new CardapioController();
     private final PedidoController pedidoController = new PedidoController();
 
+    /**
+     * Cria o menu de console com os controllers necessários para executar as ações.
+     */
+    public ConsoleMenu() {}
+
+    /**
+     * Executa o menu principal da aplicação até que o usuário escolha sair.
+     */
     public void executar() {
         int opcao;
 
@@ -42,6 +53,9 @@ public class ConsoleMenu {
         } while (opcao != 0);
     }
 
+    /**
+     * Exibe o submenu de gerenciamento do cardápio e executa a opção escolhida.
+     */
     private void menuCardapio() {
         int opcao;
 
@@ -67,6 +81,9 @@ public class ConsoleMenu {
         } while (opcao != 0);
     }
 
+    /**
+     * Exibe o submenu de gerenciamento de pedidos e executa a opção escolhida.
+     */
     private void menuPedidos() {
         int opcao;
 
@@ -96,6 +113,9 @@ public class ConsoleMenu {
         } while (opcao != 0);
     }
 
+    /**
+     * Lê os dados de uma comida pelo terminal e solicita seu cadastro ao controller.
+     */
     private void adicionarComida() {
         try {
             mostrarCabecalho("Nova Comida");
@@ -111,6 +131,9 @@ public class ConsoleMenu {
         }
     }
 
+    /**
+     * Lê os dados de uma bebida pelo terminal e solicita seu cadastro ao controller.
+     */
     private void adicionarBebida() {
         try {
             mostrarCabecalho("Nova Bebida");
@@ -126,6 +149,9 @@ public class ConsoleMenu {
         }
     }
 
+    /**
+     * Lê o identificador e os novos dados de um item do cardápio e solicita sua atualização.
+     */
     private void alterarItemCardapio() {
         if (!listarCardapio(false)) {
             pausar("Nenhum item cadastrado.");
@@ -161,6 +187,9 @@ public class ConsoleMenu {
         }
     }
 
+    /**
+     * Lê o identificador de um item do cardápio e solicita sua remoção.
+     */
     private void removerItemCardapio() {
         if (!listarCardapio(false)) {
             pausar("Nenhum item cadastrado.");
@@ -172,6 +201,9 @@ public class ConsoleMenu {
         pausar(removido ? "Item removido." : "Item não encontrado.");
     }
 
+    /**
+     * Lê os dados necessários para criar um pedido e solicita sua abertura ao controller.
+     */
     private void abrirPedido() {
         if (!listarCardapio(false)) {
             pausar("Cadastre itens no cardápio antes de abrir pedidos.");
@@ -188,6 +220,9 @@ public class ConsoleMenu {
         }
     }
 
+    /**
+     * Lê um pedido e um item do cardápio para adicionar o item ao pedido.
+     */
     private void adicionarItemPedido() {
         if (!listarPedidos(false)) {
             pausar("Nenhum pedido cadastrado.");
@@ -209,6 +244,9 @@ public class ConsoleMenu {
         }
     }
 
+    /**
+     * Lê um pedido e um novo status para atualizar o status geral do pedido.
+     */
     private void alterarStatusPedido() {
         if (!listarPedidos(false)) {
             pausar("Nenhum pedido cadastrado.");
@@ -221,6 +259,9 @@ public class ConsoleMenu {
         pausar(atualizado ? "Status do pedido atualizado." : "Pedido não encontrado.");
     }
 
+    /**
+     * Lê um pedido, um item do pedido e um novo status para atualizar o item.
+     */
     private void alterarStatusItemPedido() {
         int pedidoId = lerInteiro("ID do pedido: ");
         Pedido pedido = pedidoController.buscarPedido(pedidoId);
@@ -237,6 +278,9 @@ public class ConsoleMenu {
         pausar(atualizado ? "Status do item atualizado." : "Item não encontrado no pedido.");
     }
 
+    /**
+     * Lê o identificador de um pedido e imprime seus detalhes.
+     */
     private void detalharPedido() {
         int pedidoId = lerInteiro("ID do pedido: ");
         Pedido pedido = pedidoController.buscarPedido(pedidoId);
@@ -250,6 +294,9 @@ public class ConsoleMenu {
         pausar(null);
     }
 
+    /**
+     * Lê o identificador de um pedido e solicita sua remoção.
+     */
     private void removerPedido() {
         if (!listarPedidos(false)) {
             pausar("Nenhum pedido cadastrado.");
@@ -261,6 +308,12 @@ public class ConsoleMenu {
         pausar(removido ? "Pedido removido." : "Pedido não encontrado.");
     }
 
+    /**
+     * Lista os itens do cardápio no terminal.
+     *
+     * @param pausarDepois indica se o menu deve aguardar Enter após a listagem.
+     * @return {@code true} se existem itens cadastrados; {@code false} se a lista está vazia.
+     */
     private boolean listarCardapio(boolean pausarDepois) {
         Map<Integer, ItemCardapio> itens = new TreeMap<>(cardapioController.listarItens());
         mostrarCabecalho("Itens do Cardápio");
@@ -276,6 +329,12 @@ public class ConsoleMenu {
         return true;
     }
 
+    /**
+     * Lista os pedidos cadastrados no terminal.
+     *
+     * @param pausarDepois indica se o menu deve aguardar Enter após a listagem.
+     * @return {@code true} se existem pedidos cadastrados; {@code false} se a lista está vazia.
+     */
     private boolean listarPedidos(boolean pausarDepois) {
         Map<Integer, Pedido> pedidos = new TreeMap<>(pedidoController.listarPedidos());
         mostrarCabecalho("Pedidos");
@@ -302,6 +361,12 @@ public class ConsoleMenu {
         return true;
     }
 
+    /**
+     * Imprime os dados completos de um pedido.
+     *
+     * @param id identificador do pedido.
+     * @param pedido pedido que será exibido.
+     */
     private void imprimirPedido(int id, Pedido pedido) {
         mostrarCabecalho("Pedido #" + id);
         System.out.println("Mesa: " + pedido.getNumeroMesa());
@@ -320,6 +385,11 @@ public class ConsoleMenu {
         }
     }
 
+    /**
+     * Lê os identificadores dos itens do cardápio que serão incluídos em um pedido.
+     *
+     * @return lista com os identificadores informados pelo usuário.
+     */
     private ArrayList<Integer> lerIdsItens() {
         ArrayList<Integer> ids = new ArrayList<>();
         System.out.println("Informe os IDs dos itens. Digite 0 para finalizar.");
@@ -333,10 +403,23 @@ public class ConsoleMenu {
         return ids;
     }
 
+    /**
+     * Formata um item do cardápio incluindo seu identificador.
+     *
+     * @param id identificador do item.
+     * @param item item do cardápio.
+     * @return texto formatado para exibição.
+     */
     private String formatarItemCardapio(int id, ItemCardapio item) {
         return "#" + id + " | " + formatarItemCardapioSemId(item);
     }
 
+    /**
+     * Formata um item do cardápio sem incluir o identificador.
+     *
+     * @param item item do cardápio.
+     * @return texto formatado para exibição.
+     */
     private String formatarItemCardapioSemId(ItemCardapio item) {
         if (item instanceof Comida comida) {
             return String.format(
@@ -358,6 +441,14 @@ public class ConsoleMenu {
         );
     }
 
+    /**
+     * Exibe as opções de um enum e lê a opção escolhida pelo usuário.
+     *
+     * @param enumClass classe do enum exibido.
+     * @param titulo texto exibido antes das opções.
+     * @param <E> tipo do enum.
+     * @return valor do enum escolhido.
+     */
     private <E extends Enum<E>> E escolherEnum(Class<E> enumClass, String titulo) {
         E[] valores = enumClass.getEnumConstants();
 
@@ -376,6 +467,12 @@ public class ConsoleMenu {
         }
     }
 
+    /**
+     * Lê um número inteiro do terminal, repetindo a pergunta até receber valor válido.
+     *
+     * @param mensagem mensagem exibida ao usuário.
+     * @return número inteiro informado ou zero se a entrada for encerrada.
+     */
     private int lerInteiro(String mensagem) {
         while (true) {
             System.out.print(mensagem);
@@ -393,6 +490,12 @@ public class ConsoleMenu {
         }
     }
 
+    /**
+     * Lê um preço do terminal e converte para centavos.
+     *
+     * @param mensagem mensagem exibida ao usuário.
+     * @return preço em centavos.
+     */
     private int lerPrecoEmCentavos(String mensagem) {
         while (true) {
             System.out.print(mensagem);
@@ -414,6 +517,12 @@ public class ConsoleMenu {
         }
     }
 
+    /**
+     * Lê um texto não vazio do terminal.
+     *
+     * @param mensagem mensagem exibida ao usuário.
+     * @return texto informado pelo usuário.
+     */
     private String lerTexto(String mensagem) {
         while (true) {
             System.out.print(mensagem);
@@ -428,10 +537,21 @@ public class ConsoleMenu {
         }
     }
 
+    /**
+     * Formata um valor em centavos para exibição em reais.
+     *
+     * @param centavos valor em centavos.
+     * @return valor formatado em reais.
+     */
     private String formatarPreco(int centavos) {
         return "R$ " + BigDecimal.valueOf(centavos, 2).toString().replace(".", ",");
     }
 
+    /**
+     * Imprime um cabeçalho visual para separar telas do menu.
+     *
+     * @param titulo título exibido no cabeçalho.
+     */
     private void mostrarCabecalho(String titulo) {
         System.out.println();
         System.out.println("=".repeat(50));
@@ -439,6 +559,11 @@ public class ConsoleMenu {
         System.out.println("=".repeat(50));
     }
 
+    /**
+     * Exibe uma mensagem opcional e aguarda o usuário pressionar Enter.
+     *
+     * @param mensagem mensagem exibida antes da pausa ou {@code null} para não exibir mensagem.
+     */
     private void pausar(String mensagem) {
         if (mensagem != null && !mensagem.isBlank()) {
             System.out.println(mensagem);
