@@ -287,7 +287,7 @@ public class ConsoleMenu {
         }
 
         pedidos.forEach((id, pedido) -> {
-            int total = calcularTotalPedido(pedido);
+            int total = pedidoController.calcularTotalPedido(pedido);
             System.out.printf(
                 "#%d | Mesa %d | %s | %d item(ns) | Total %s%n",
                 id,
@@ -306,7 +306,7 @@ public class ConsoleMenu {
         mostrarCabecalho("Pedido #" + id);
         System.out.println("Mesa: " + pedido.getNumeroMesa());
         System.out.println("Status: " + pedido.getStatus());
-        System.out.println("Total: " + formatarPreco(calcularTotalPedido(pedido)));
+        System.out.println("Total: " + formatarPreco(pedidoController.calcularTotalPedido(pedido)));
         System.out.println();
 
         for (int i = 0; i < pedido.getItens().size(); i++) {
@@ -356,14 +356,6 @@ public class ConsoleMenu {
             bebida.getVolumeEmMl(),
             bebida.getRecipiente()
         );
-    }
-
-    private int calcularTotalPedido(Pedido pedido) {
-        return pedido.getItens()
-            .stream()
-            .map(PedidoItem::getItem)
-            .mapToInt(ItemCardapio::getPreco)
-            .sum();
     }
 
     private <E extends Enum<E>> E escolherEnum(Class<E> enumClass, String titulo) {

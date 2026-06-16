@@ -67,6 +67,18 @@ public class PedidoController {
         return pedidoDAO.listWithIds();
     }
 
+    public int calcularTotalPedido(Pedido pedido) {
+        if (pedido == null) {
+            throw new IllegalArgumentException("O pedido não pode ser nulo");
+        }
+
+        return pedido.getItens()
+            .stream()
+            .map(PedidoItem::getItem)
+            .mapToInt(ItemCardapio::getPreco)
+            .sum();
+    }
+
     private ArrayList<PedidoItem> criarItensPedido(ArrayList<Integer> itemIds) {
         if (itemIds == null || itemIds.isEmpty()) {
             throw new IllegalArgumentException("Informe pelo menos um item para abrir o pedido");
