@@ -1,0 +1,17 @@
+# Banco de dados do Desk Order. Suba com: docker compose up -d
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: deskorder
+      POSTGRES_USER: deskorder
+      POSTGRES_PASSWORD: deskorder
+    ports:
+      - "5432:5432"
+    volumes:
+      - dados:/var/lib/postgresql/data
+      # Deixa schema.sql e seed.sql acessíveis ao psql dentro do container.
+      - ./src/main/resources/sql:/sql:ro
+
+volumes:
+  dados:

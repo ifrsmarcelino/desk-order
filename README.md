@@ -38,6 +38,37 @@ O código está organizado em pacotes com responsabilidades separadas:
 
 - `entities`: classes que representam os dados do sistema.
 - `dao`: classes responsáveis pelo acesso e persistência dos dados.
+- `database`: conexão com o PostgreSQL (Factory) e criação das tabelas.
 - `controller`: classes que concentram as operações do sistema.
 - `view`: menu de interação com o usuário pelo terminal.
 - `persistence`: apoio para salvar e carregar dados em JSON.
+
+## Como executar
+
+É preciso ter o Java 21 e o Docker instalados. Os comandos abaixo são executados na pasta do projeto e funcionam igual no Linux e no Windows (no Windows, use `gradlew.bat` no lugar de `./gradlew`).
+
+1. Suba o banco de dados (PostgreSQL 17):
+
+   ```
+   docker compose up -d
+   ```
+
+2. Execute a aplicação. As tabelas são criadas automaticamente na primeira execução.
+
+   ```
+   ./gradlew -q --console=plain run
+   ```
+
+Os dados de acesso ao banco ficam em `src/main/resources/db.properties` e são os mesmos do `compose.yaml`.
+
+### Dados de exemplo
+
+Para carregar um cardápio de exemplo, execute com o banco no ar:
+
+```
+docker compose exec db psql -U deskorder -d deskorder -f /sql/seed.sql
+```
+
+O script apaga todos os pedidos e itens do cardápio antes de inserir os exemplos, então pode ser executado de novo para voltar ao estado inicial.
+
+Para parar o banco, use `docker compose stop`. Para apagar também os dados, use `docker compose down -v`.
