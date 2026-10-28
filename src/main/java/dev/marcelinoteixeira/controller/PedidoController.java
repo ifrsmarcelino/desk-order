@@ -4,11 +4,11 @@ import dev.marcelinoteixeira.dao.ItemCardapioDAO;
 import dev.marcelinoteixeira.dao.PedidoDAO;
 import dev.marcelinoteixeira.entities.ItemCardapio;
 import dev.marcelinoteixeira.entities.Pedido;
-import dev.marcelinoteixeira.entities.PedidoItem;
 import dev.marcelinoteixeira.entities.PedidoItemStatus;
 import dev.marcelinoteixeira.entities.PedidoStatus;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -31,8 +31,9 @@ public class PedidoController {
      * @return identificador gerado para o pedido.
      */
     public int abrirPedido(int numeroMesa, ArrayList<Integer> itemIds) {
-        ArrayList<PedidoItem> itens = criarItensPedido(itemIds);
-        Pedido pedido = new Pedido(numeroMesa, itens);
+        Pedido.Builder builder = new Pedido.Builder().paraMesa(numeroMesa);
+        buscarItensCardapio(itemIds).forEach(builder::adicionarItem);
+        Pedido pedido = builder.build();
         Integer id = pedidoDAO.add(pedido);
         if (id == null) throw new IllegalStateException("Não foi possível salvar o pedido");
         return id;
@@ -53,7 +54,7 @@ public class PedidoController {
             return false;
         }
 
-        pedido.addItem(new PedidoItem(item));
+        pedido.adicionarItem(item);
         return pedidoDAO.update(pedidoId, pedido);
     }
 
@@ -122,7 +123,7 @@ public class PedidoController {
     }
 
     /**
-     * Calcula o valor total de um pedido somando o preço de seus itens.
+     * Calcula o valor total de um pedido somando o preço cobrado em cada item.
      *
      * @param pedido pedido que terá o total calculado.
      * @return total do pedido em centavos.
@@ -134,29 +135,28 @@ public class PedidoController {
 
         return pedido.getItens()
             .stream()
-            .map(PedidoItem::getItem)
-            .mapToInt(ItemCardapio::getPreco)
+            .mapToInt(Pedido.Item::getPrecoEmCentavos)
             .sum();
     }
 
     /**
-     * Cria a lista de itens de pedido a partir dos identificadores do cardápio.
+     * Busca os itens do cardápio a partir dos identificadores informados.
      *
      * @param itemIds identificadores dos itens do cardápio.
-     * @return lista de itens preparada para compor um pedido.
+     * @return lista de itens do cardápio que vão compor um pedido.
      */
-    private ArrayList<PedidoItem> criarItensPedido(ArrayList<Integer> itemIds) {
+    private List<ItemCardapio> buscarItensCardapio(ArrayList<Integer> itemIds) {
         if (itemIds == null || itemIds.isEmpty()) {
             throw new IllegalArgumentException("Informe pelo menos um item para abrir o pedido");
         }
 
-        ArrayList<PedidoItem> itens = new ArrayList<>();
+        List<ItemCardapio> itens = new ArrayList<>();
         for (Integer id : itemIds) {
             ItemCardapio item = itemCardapioDAO.find(id);
             if (item == null) {
                 throw new IllegalArgumentException("Item de cardápio não encontrado: " + id);
             }
-            itens.add(new PedidoItem(item));
+            itens.add(item);
         }
 
         return itens;

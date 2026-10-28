@@ -1,24 +1,15 @@
 package dev.marcelinoteixeira.entities;
 
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import java.util.Objects;
 
 /**
  * Classe base para os itens disponíveis no cardápio.
  */
-@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "tipo")
-@JsonSubTypes({
-    @JsonSubTypes.Type(value = Comida.class, name = "COMIDA"),
-    @JsonSubTypes.Type(value = Bebida.class, name = "BEBIDA")
-})
-public abstract class ItemCardapio {
+public abstract class ItemCardapio implements Identificavel {
+    private Integer id;
     private String nome;
     private int precoEmCentavos;
-
-    /**
-     * Construtor padrão usado pela biblioteca de persistência JSON.
-     */
-    protected ItemCardapio() {}
+    private boolean ativo = true;
 
     /**
      * Cria um item de cardápio com nome e preço.
@@ -29,6 +20,27 @@ public abstract class ItemCardapio {
     public ItemCardapio(String nome, int precoEmCentavos) {
         setNome(nome);
         setPreco(precoEmCentavos);
+    }
+
+    /**
+     * Retorna o identificador do item.
+     *
+     * @return identificador ou {@code null} se o item ainda não foi salvo.
+     */
+    @Override
+    public Integer getId() {
+        return id;
+    }
+
+    /**
+     * Define o identificador do item. Só pode ser chamado uma vez.
+     *
+     * @param id identificador gerado, que não pode ser nulo.
+     */
+    @Override
+    public void setId(Integer id) {
+        if (this.id != null) throw new IllegalStateException("O id já foi definido e não pode ser alterado");
+        this.id = Objects.requireNonNull(id, "O id não pode ser nulo");
     }
 
     /**
@@ -43,9 +55,10 @@ public abstract class ItemCardapio {
     /**
      * Altera o nome do item.
      *
-     * @param nome novo nome, que não pode ser vazio.
+     * @param nome novo nome, que não pode ser nulo nem vazio.
      */
     public void setNome(String nome) {
+        Objects.requireNonNull(nome, "O nome não pode ser nulo");
         if (nome.isBlank()) throw new IllegalArgumentException("O valor não pode ser vazio");
         this.nome = nome;
     }
@@ -67,5 +80,21 @@ public abstract class ItemCardapio {
     public void setPreco(int preco) {
         if (preco <= 0) throw new IllegalArgumentException("O valor deve ser positivo");
         this.precoEmCentavos = preco;
+    }
+
+    /**
+     * Indica se o item ainda faz parte do cardápio.
+     *
+     * @return {@code true} se o item está ativo; {@code false} se foi removido do cardápio.
+     */
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    /**
+     * Retira o item do cardápio sem apagá-lo, preservando os pedidos que já o utilizam.
+     */
+    public void desativar() {
+        this.ativo = false;
     }
 }

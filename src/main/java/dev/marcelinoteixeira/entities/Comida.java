@@ -8,11 +8,6 @@ public class Comida extends ItemCardapio {
     private int pesoEmGramas;
 
     /**
-     * Construtor padrão usado pela biblioteca de persistência JSON.
-     */
-    public Comida() {}
-
-    /**
      * Cria uma comida para o cardápio.
      *
      * @param nome nome da comida.

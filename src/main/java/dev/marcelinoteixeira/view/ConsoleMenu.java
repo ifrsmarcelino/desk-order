@@ -7,12 +7,12 @@ import dev.marcelinoteixeira.entities.BebidaRecipiente;
 import dev.marcelinoteixeira.entities.Comida;
 import dev.marcelinoteixeira.entities.ItemCardapio;
 import dev.marcelinoteixeira.entities.Pedido;
-import dev.marcelinoteixeira.entities.PedidoItem;
 import dev.marcelinoteixeira.entities.PedidoItemStatus;
 import dev.marcelinoteixeira.entities.PedidoStatus;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Scanner;
@@ -22,6 +22,8 @@ import java.util.TreeMap;
  * View de console responsável pela interação com o usuário.
  */
 public class ConsoleMenu {
+    private static final DateTimeFormatter FORMATO_DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
     private final Scanner scanner = new Scanner(System.in);
     private final CardapioController cardapioController = new CardapioController();
     private final PedidoController pedidoController = new PedidoController();
@@ -371,15 +373,16 @@ public class ConsoleMenu {
         mostrarCabecalho("Pedido #" + id);
         System.out.println("Mesa: " + pedido.getNumeroMesa());
         System.out.println("Status: " + pedido.getStatus());
+        System.out.println("Aberto em: " + pedido.getAbertoEm().format(FORMATO_DATA_HORA));
         System.out.println("Total: " + formatarPreco(pedidoController.calcularTotalPedido(pedido)));
         System.out.println();
 
         for (int i = 0; i < pedido.getItens().size(); i++) {
-            PedidoItem pedidoItem = pedido.getItens().get(i);
+            Pedido.Item pedidoItem = pedido.getItens().get(i);
             System.out.printf(
                 "%d. %s | %s%n",
                 i + 1,
-                formatarItemCardapioSemId(pedidoItem.getItem()),
+                formatarItemCardapioSemId(pedidoItem.getItemCardapio()),
                 pedidoItem.getStatus()
             );
         }

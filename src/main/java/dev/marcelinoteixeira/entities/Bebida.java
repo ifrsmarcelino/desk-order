@@ -1,16 +1,13 @@
 package dev.marcelinoteixeira.entities;
 
+import java.util.Objects;
+
 /**
  * Representa uma bebida cadastrada no cardápio.
  */
 public class Bebida extends ItemCardapio {
     private int volumeEmMl;
     private BebidaRecipiente recipiente;
-
-    /**
-     * Construtor padrão usado pela biblioteca de persistência JSON.
-     */
-    public Bebida() {}
 
     /**
      * Cria uma bebida para o cardápio.
@@ -57,9 +54,9 @@ public class Bebida extends ItemCardapio {
     /**
      * Altera o tipo de recipiente da bebida.
      *
-     * @param recipiente novo recipiente.
+     * @param recipiente novo recipiente, que não pode ser nulo.
      */
     public void setRecipiente(BebidaRecipiente recipiente) {
-        this.recipiente = recipiente;
+        this.recipiente = Objects.requireNonNull(recipiente, "O recipiente não pode ser nulo");
     }
 }
