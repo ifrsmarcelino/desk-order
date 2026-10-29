@@ -9,14 +9,15 @@ import dev.marcelinoteixeira.entities.ItemCardapio;
 import dev.marcelinoteixeira.entities.Pedido;
 import dev.marcelinoteixeira.entities.PedidoItemStatus;
 import dev.marcelinoteixeira.entities.PedidoStatus;
+import dev.marcelinoteixeira.repository.PersistenciaException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Map;
+import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
-import java.util.TreeMap;
 
 /**
  * View de console responsável pela interação com o usuário.
@@ -25,13 +26,19 @@ public class ConsoleMenu {
     private static final DateTimeFormatter FORMATO_DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final Scanner scanner = new Scanner(System.in);
-    private final CardapioController cardapioController = new CardapioController();
-    private final PedidoController pedidoController = new PedidoController();
+    private final CardapioController cardapioController;
+    private final PedidoController pedidoController;
 
     /**
      * Cria o menu de console com os controllers necessários para executar as ações.
+     *
+     * @param cardapioController controller das operações do cardápio.
+     * @param pedidoController controller das operações dos pedidos.
      */
-    public ConsoleMenu() {}
+    public ConsoleMenu(CardapioController cardapioController, PedidoController pedidoController) {
+        this.cardapioController = cardapioController;
+        this.pedidoController = pedidoController;
+    }
 
     /**
      * Executa o menu principal da aplicação até que o usuário escolha sair.
@@ -71,14 +78,18 @@ public class ConsoleMenu {
             System.out.println("0. Voltar");
             opcao = lerInteiro("Escolha uma opção: ");
 
-            switch (opcao) {
-                case 1 -> listarCardapio(true);
-                case 2 -> adicionarComida();
-                case 3 -> adicionarBebida();
-                case 4 -> alterarItemCardapio();
-                case 5 -> removerItemCardapio();
-                case 0 -> { }
-                default -> pausar("Opção inválida.");
+            try {
+                switch (opcao) {
+                    case 1 -> listarCardapio(true);
+                    case 2 -> adicionarComida();
+                    case 3 -> adicionarBebida();
+                    case 4 -> alterarItemCardapio();
+                    case 5 -> removerItemCardapio();
+                    case 0 -> { }
+                    default -> pausar("Opção inválida.");
+                }
+            } catch (PersistenciaException e) {
+                pausar("Erro no banco de dados. " + e.getMessage());
             }
         } while (opcao != 0);
     }
@@ -101,16 +112,20 @@ public class ConsoleMenu {
             System.out.println("0. Voltar");
             opcao = lerInteiro("Escolha uma opção: ");
 
-            switch (opcao) {
-                case 1 -> listarPedidos(true);
-                case 2 -> detalharPedido();
-                case 3 -> abrirPedido();
-                case 4 -> adicionarItemPedido();
-                case 5 -> alterarStatusPedido();
-                case 6 -> alterarStatusItemPedido();
-                case 7 -> removerPedido();
-                case 0 -> { }
-                default -> pausar("Opção inválida.");
+            try {
+                switch (opcao) {
+                    case 1 -> listarPedidos(true);
+                    case 2 -> detalharPedido();
+                    case 3 -> abrirPedido();
+                    case 4 -> adicionarItemPedido();
+                    case 5 -> alterarStatusPedido();
+                    case 6 -> alterarStatusItemPedido();
+                    case 7 -> removerPedido();
+                    case 0 -> { }
+                    default -> pausar("Opção inválida.");
+                }
+            } catch (PersistenciaException e) {
+                pausar("Erro no banco de dados. " + e.getMessage());
             }
         } while (opcao != 0);
     }
@@ -162,12 +177,14 @@ public class ConsoleMenu {
 
         try {
             int id = lerInteiro("ID do item para alterar: ");
-            ItemCardapio item = cardapioController.buscarItem(id);
+            Optional<ItemCardapio> encontrado = cardapioController.buscarItem(id);
 
-            if (item == null) {
+            if (encontrado.isEmpty()) {
                 pausar("Item não encontrado.");
                 return;
             }
+
+            ItemCardapio item = encontrado.get();
 
             String nome = lerTexto("Novo nome: ");
             int preco = lerPrecoEmCentavos("Novo preço: ");
@@ -266,14 +283,14 @@ public class ConsoleMenu {
      */
     private void alterarStatusItemPedido() {
         int pedidoId = lerInteiro("ID do pedido: ");
-        Pedido pedido = pedidoController.buscarPedido(pedidoId);
+        Optional<Pedido> pedido = pedidoController.buscarPedido(pedidoId);
 
-        if (pedido == null) {
+        if (pedido.isEmpty()) {
             pausar("Pedido não encontrado.");
             return;
         }
 
-        imprimirPedido(pedidoId, pedido);
+        imprimirPedido(pedido.get());
         int itemNumero = lerInteiro("Número do item no pedido: ");
         PedidoItemStatus status = escolherEnum(PedidoItemStatus.class, "Novo status do item");
         boolean atualizado = pedidoController.atualizarStatusItem(pedidoId, itemNumero - 1, status);
@@ -285,14 +302,14 @@ public class ConsoleMenu {
      */
     private void detalharPedido() {
         int pedidoId = lerInteiro("ID do pedido: ");
-        Pedido pedido = pedidoController.buscarPedido(pedidoId);
+        Optional<Pedido> pedido = pedidoController.buscarPedido(pedidoId);
 
-        if (pedido == null) {
+        if (pedido.isEmpty()) {
             pausar("Pedido não encontrado.");
             return;
         }
 
-        imprimirPedido(pedidoId, pedido);
+        imprimirPedido(pedido.get());
         pausar(null);
     }
 
@@ -317,7 +334,7 @@ public class ConsoleMenu {
      * @return {@code true} se existem itens cadastrados; {@code false} se a lista está vazia.
      */
     private boolean listarCardapio(boolean pausarDepois) {
-        Map<Integer, ItemCardapio> itens = new TreeMap<>(cardapioController.listarItens());
+        List<ItemCardapio> itens = cardapioController.listarItens();
         mostrarCabecalho("Itens do Cardápio");
 
         if (itens.isEmpty()) {
@@ -326,7 +343,7 @@ public class ConsoleMenu {
             return false;
         }
 
-        itens.forEach((id, item) -> System.out.println(formatarItemCardapio(id, item)));
+        itens.forEach(item -> System.out.println(formatarItemCardapio(item)));
         if (pausarDepois) pausar(null);
         return true;
     }
@@ -338,7 +355,7 @@ public class ConsoleMenu {
      * @return {@code true} se existem pedidos cadastrados; {@code false} se a lista está vazia.
      */
     private boolean listarPedidos(boolean pausarDepois) {
-        Map<Integer, Pedido> pedidos = new TreeMap<>(pedidoController.listarPedidos());
+        List<Pedido> pedidos = pedidoController.listarPedidos();
         mostrarCabecalho("Pedidos");
 
         if (pedidos.isEmpty()) {
@@ -347,11 +364,11 @@ public class ConsoleMenu {
             return false;
         }
 
-        pedidos.forEach((id, pedido) -> {
+        pedidos.forEach(pedido -> {
             int total = pedidoController.calcularTotalPedido(pedido);
             System.out.printf(
                 "#%d | Mesa %d | %s | %d item(ns) | Total %s%n",
-                id,
+                pedido.getId(),
                 pedido.getNumeroMesa(),
                 pedido.getStatus(),
                 pedido.getItens().size(),
@@ -366,11 +383,10 @@ public class ConsoleMenu {
     /**
      * Imprime os dados completos de um pedido.
      *
-     * @param id identificador do pedido.
      * @param pedido pedido que será exibido.
      */
-    private void imprimirPedido(int id, Pedido pedido) {
-        mostrarCabecalho("Pedido #" + id);
+    private void imprimirPedido(Pedido pedido) {
+        mostrarCabecalho("Pedido #" + pedido.getId());
         System.out.println("Mesa: " + pedido.getNumeroMesa());
         System.out.println("Status: " + pedido.getStatus());
         System.out.println("Aberto em: " + pedido.getAbertoEm().format(FORMATO_DATA_HORA));
@@ -380,9 +396,10 @@ public class ConsoleMenu {
         for (int i = 0; i < pedido.getItens().size(); i++) {
             Pedido.Item pedidoItem = pedido.getItens().get(i);
             System.out.printf(
-                "%d. %s | %s%n",
+                "%d. %s | %s | %s%n",
                 i + 1,
-                formatarItemCardapioSemId(pedidoItem.getItemCardapio()),
+                pedidoItem.getItemCardapio().getNome(),
+                formatarPreco(pedidoItem.getPrecoEmCentavos()),
                 pedidoItem.getStatus()
             );
         }
@@ -409,12 +426,11 @@ public class ConsoleMenu {
     /**
      * Formata um item do cardápio incluindo seu identificador.
      *
-     * @param id identificador do item.
      * @param item item do cardápio.
      * @return texto formatado para exibição.
      */
-    private String formatarItemCardapio(int id, ItemCardapio item) {
-        return "#" + id + " | " + formatarItemCardapioSemId(item);
+    private String formatarItemCardapio(ItemCardapio item) {
+        return "#" + item.getId() + " | " + formatarItemCardapioSemId(item);
     }
 
     /**

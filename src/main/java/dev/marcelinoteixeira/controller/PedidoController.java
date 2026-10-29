@@ -1,27 +1,34 @@
 package dev.marcelinoteixeira.controller;
 
-import dev.marcelinoteixeira.dao.ItemCardapioDAO;
-import dev.marcelinoteixeira.dao.PedidoDAO;
 import dev.marcelinoteixeira.entities.ItemCardapio;
 import dev.marcelinoteixeira.entities.Pedido;
 import dev.marcelinoteixeira.entities.PedidoItemStatus;
 import dev.marcelinoteixeira.entities.PedidoStatus;
+import dev.marcelinoteixeira.repository.ItemCardapioRepository;
+import dev.marcelinoteixeira.repository.PedidoRepository;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Controller responsável pelas operações relacionadas aos pedidos.
  */
 public class PedidoController {
-    private final PedidoDAO pedidoDAO = PedidoDAO.getInstance();
-    private final ItemCardapioDAO itemCardapioDAO = ItemCardapioDAO.getInstance();
+    private final PedidoRepository pedidoRepository;
+    private final ItemCardapioRepository itemCardapioRepository;
 
     /**
-     * Cria um controller de pedidos usando os DAOs compartilhados da aplicação.
+     * Cria um controller de pedidos que usa os repositórios informados.
+     *
+     * @param pedidoRepository repositório dos pedidos.
+     * @param itemCardapioRepository repositório dos itens do cardápio.
      */
-    public PedidoController() {}
+    public PedidoController(PedidoRepository pedidoRepository, ItemCardapioRepository itemCardapioRepository) {
+        this.pedidoRepository = Objects.requireNonNull(pedidoRepository, "O repositório de pedidos não pode ser nulo");
+        this.itemCardapioRepository = Objects.requireNonNull(itemCardapioRepository, "O repositório do cardápio não pode ser nulo");
+    }
 
     /**
      * Abre um novo pedido para uma mesa com os itens informados.
@@ -33,10 +40,7 @@ public class PedidoController {
     public int abrirPedido(int numeroMesa, ArrayList<Integer> itemIds) {
         Pedido.Builder builder = new Pedido.Builder().paraMesa(numeroMesa);
         buscarItensCardapio(itemIds).forEach(builder::adicionarItem);
-        Pedido pedido = builder.build();
-        Integer id = pedidoDAO.add(pedido);
-        if (id == null) throw new IllegalStateException("Não foi possível salvar o pedido");
-        return id;
+        return pedidoRepository.salvar(builder.build());
     }
 
     /**
@@ -47,15 +51,15 @@ public class PedidoController {
      * @return {@code true} se o item foi adicionado; {@code false} se o pedido ou o item não existe.
      */
     public boolean adicionarItem(int pedidoId, int itemCardapioId) {
-        Pedido pedido = pedidoDAO.find(pedidoId);
-        ItemCardapio item = itemCardapioDAO.find(itemCardapioId);
+        Optional<Pedido> pedido = pedidoRepository.buscarPorId(pedidoId);
+        Optional<ItemCardapio> item = itemCardapioRepository.buscarPorId(itemCardapioId);
 
-        if (pedido == null || item == null) {
+        if (pedido.isEmpty() || item.isEmpty()) {
             return false;
         }
 
-        pedido.adicionarItem(item);
-        return pedidoDAO.update(pedidoId, pedido);
+        pedido.get().adicionarItem(item.get());
+        return pedidoRepository.atualizar(pedido.get());
     }
 
     /**
@@ -66,13 +70,13 @@ public class PedidoController {
      * @return {@code true} se o status foi atualizado; {@code false} se o pedido não existe.
      */
     public boolean atualizarStatusPedido(int pedidoId, PedidoStatus status) {
-        Pedido pedido = pedidoDAO.find(pedidoId);
-        if (pedido == null) {
+        Optional<Pedido> pedido = pedidoRepository.buscarPorId(pedidoId);
+        if (pedido.isEmpty()) {
             return false;
         }
 
-        pedido.setStatus(status);
-        return pedidoDAO.update(pedidoId, pedido);
+        pedido.get().setStatus(status);
+        return pedidoRepository.atualizar(pedido.get());
     }
 
     /**
@@ -84,42 +88,42 @@ public class PedidoController {
      * @return {@code true} se o status foi atualizado; {@code false} se o pedido ou item não existe.
      */
     public boolean atualizarStatusItem(int pedidoId, int itemIndex, PedidoItemStatus status) {
-        Pedido pedido = pedidoDAO.find(pedidoId);
-        if (pedido == null || itemIndex < 0 || itemIndex >= pedido.getItens().size()) {
+        Optional<Pedido> pedido = pedidoRepository.buscarPorId(pedidoId);
+        if (pedido.isEmpty() || itemIndex < 0 || itemIndex >= pedido.get().getItens().size()) {
             return false;
         }
 
-        pedido.getItens().get(itemIndex).setStatus(status);
-        return pedidoDAO.update(pedidoId, pedido);
+        pedido.get().getItens().get(itemIndex).setStatus(status);
+        return pedidoRepository.atualizar(pedido.get());
     }
 
     /**
      * Remove um pedido pelo identificador.
      *
      * @param pedidoId identificador do pedido.
-     * @return {@code true} se o pedido foi removido; {@code false} se não existe ou não pôde ser salvo.
+     * @return {@code true} se o pedido foi removido; {@code false} se não existe.
      */
     public boolean removerPedido(int pedidoId) {
-        return pedidoDAO.remove(pedidoId);
+        return pedidoRepository.remover(pedidoId);
     }
 
     /**
      * Busca um pedido pelo identificador.
      *
      * @param pedidoId identificador do pedido.
-     * @return pedido encontrado ou {@code null} se não existir.
+     * @return pedido encontrado ou {@link Optional#empty()} se não existir.
      */
-    public Pedido buscarPedido(int pedidoId) {
-        return pedidoDAO.find(pedidoId);
+    public Optional<Pedido> buscarPedido(int pedidoId) {
+        return pedidoRepository.buscarPorId(pedidoId);
     }
 
     /**
-     * Lista todos os pedidos cadastrados com seus identificadores.
+     * Lista todos os pedidos cadastrados, ordenados pelo identificador.
      *
-     * @return mapa em que a chave é o identificador e o valor é o pedido.
+     * @return lista com os pedidos.
      */
-    public Map<Integer, Pedido> listarPedidos() {
-        return pedidoDAO.listWithIds();
+    public List<Pedido> listarPedidos() {
+        return pedidoRepository.buscarTodos();
     }
 
     /**
@@ -152,10 +156,8 @@ public class PedidoController {
 
         List<ItemCardapio> itens = new ArrayList<>();
         for (Integer id : itemIds) {
-            ItemCardapio item = itemCardapioDAO.find(id);
-            if (item == null) {
-                throw new IllegalArgumentException("Item de cardápio não encontrado: " + id);
-            }
+            ItemCardapio item = itemCardapioRepository.buscarPorId(id)
+                .orElseThrow(() -> new IllegalArgumentException("Item de cardápio não encontrado: " + id));
             itens.add(item);
         }
 
