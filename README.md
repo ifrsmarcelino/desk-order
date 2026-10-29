@@ -71,3 +71,15 @@ docker compose exec db psql -U deskorder -d deskorder -f /sql/seed.sql
 O script apaga todos os pedidos e itens do cardápio antes de inserir os exemplos, então pode ser executado de novo para voltar ao estado inicial.
 
 Para parar o banco, use `docker compose stop`. Para apagar também os dados, use `docker compose down -v`.
+
+## Como testar
+
+O teste de ponta a ponta (`src/test/java/dev/marcelinoteixeira/DeskOrderE2ETest.java`) executa a aplicação de verdade, digitando as opções do menu, e confere o que aparece no console e o que foi gravado no banco. Ele cobre o cardápio, os pedidos, as entradas inválidas e as falhas no meio de uma transação.
+
+Com o banco no ar, execute:
+
+```
+./gradlew test
+```
+
+O teste usa um banco separado, `deskorder_teste`, no mesmo container, e o cria se ainda não existir. As tabelas dele são recriadas a cada cenário, então os dados da aplicação não são afetados. O relatório fica em `build/reports/tests/test/index.html`.
