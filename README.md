@@ -50,6 +50,24 @@ O código está organizado em pacotes com responsabilidades separadas:
 - `view`: menu de interação com o usuário pelo terminal. O `ConsoleMenu` monta os menus, e o `Terminal` lê as respostas do usuário.
 - `view.comando`: uma classe por opção do menu (padrão Command). Cada `Menu` guarda os seus comandos num `Processador`, que executa o comando da opção escolhida. Os submenus também são comandos.
 
+## Itens avaliados
+
+Os caminhos são relativos a `src/main/java/dev/marcelinoteixeira/`.
+
+| Item                             | Onde                                                                                                                                                                                               |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Persistência em banco relacional | PostgreSQL acessado com JDBC nos repositórios (`repository/`), com transações em `Jdbc.emTransacao`.                                                                                               |
+| Mapeamento objeto-relacional     | `src/main/resources/sql/schema.sql`: herança com uma tabela por classe (`ItemCardapio`, `Comida` e `Bebida`), 1:N entre pedido e itens e `tb_pedido_item` como tabela associativa (`Pedido.Item`). |
+| Repository e DTO                 | `repository/Repository<T>`, implementada por `ItemCardapioRepository` e `PedidoRepository`; records em `dto/`.                                                                                     |
+| Padrão criacional                | Factory (`database/DatabaseConnectionFactory`) e Builder (`entities/Pedido.Builder`).                                                                                                              |
+| Padrão estrutural                | Facade (`facade/DeskOrderFacade`).                                                                                                                                                                 |
+| Padrão comportamental            | Command (`view/comando/`).                                                                                                                                                                         |
+| Wrapper classes                  | `Integer id` nas entidades, `Integer.parseInt` em `view/Terminal`.                                                                                                                                 |
+| Generics                         | `Repository<T extends Identificavel>`, `Jdbc.emTransacao`, `Terminal.escolherEnum`.                                                                                                                |
+| Classes internas                 | `Pedido.Item` (membro), `Pedido.Builder` (estática), `Comparator` anônimo em `view/comando/FiltrarPedidosComando`.                                                                                 |
+| Funções, lambdas e streams       | Interface funcional `service/FiltroPedido`, streams nos services e nos repositórios, lambdas nos filtros de pedido.                                                                                |
+| Funcionamento do sistema         | Teste de ponta a ponta (ver [Como testar](#como-testar)).                                                                                                                                          |
+
 ## Como executar
 
 É preciso ter o Java 21 e o Docker instalados. Os comandos abaixo são executados na pasta do projeto e funcionam igual no Linux e no Windows (no Windows, use `gradlew.bat` no lugar de `./gradlew`).
