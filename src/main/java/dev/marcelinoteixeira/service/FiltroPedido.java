@@ -1,7 +1,7 @@
 package dev.marcelinoteixeira.service;
 
 import dev.marcelinoteixeira.dto.PedidoResumoDTO;
-import dev.marcelinoteixeira.entities.PedidoStatus;
+import dev.marcelinoteixeira.enums.PedidoStatus;
 
 import java.util.List;
 

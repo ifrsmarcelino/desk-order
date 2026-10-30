@@ -6,6 +6,7 @@ import dev.marcelinoteixeira.dto.NovaComidaDTO;
 import dev.marcelinoteixeira.entities.Bebida;
 import dev.marcelinoteixeira.entities.Comida;
 import dev.marcelinoteixeira.entities.ItemCardapio;
+import dev.marcelinoteixeira.exception.RegraNegocioException;
 import dev.marcelinoteixeira.repository.ItemCardapioRepository;
 
 import java.util.List;
@@ -147,12 +148,13 @@ public class CardapioService {
      *
      * @param nome nome desejado.
      * @param idAtual identificador do item que está sendo alterado, ou {@code null} num cadastro novo.
+     * @throws RegraNegocioException se outro item já usa o nome.
      */
     private void verificarNomeDisponivel(String nome, Integer idAtual) {
         itemCardapioRepository.buscarPorNome(nome)
             .filter(existente -> !existente.getId().equals(idAtual))
             .ifPresent(existente -> {
-                throw new IllegalArgumentException("Já existe um item com o nome " + existente.getNome() + " (ID " + existente.getId() + ")");
+                throw new RegraNegocioException("Já existe um item com o nome " + existente.getNome() + " (ID " + existente.getId() + ")");
             });
     }
 

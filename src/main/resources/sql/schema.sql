@@ -8,7 +8,7 @@
 --     dos pedidos; por isso tb_pedido_item bloqueia a exclusão física (ON DELETE RESTRICT).
 --   * Pedido.Item (composição): os itens são apagados junto com o pedido (ON DELETE CASCADE)
 --     e guardam uma cópia do preço do momento em que entraram no pedido.
---   * O limite de itens por pedido (Pedido.MAX_ITENS) é validado na aplicação.
+--   * O limite de itens por pedido (PedidoService.MAX_ITENS) é validado na aplicação.
 
 CREATE TABLE IF NOT EXISTS tb_item_cardapio (
     id             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

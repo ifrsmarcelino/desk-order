@@ -16,7 +16,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -124,6 +127,25 @@ class DeskOrderE2ETest {
             assertSaidaContem(saida,
                     "#11 | Comida | Pastel | R$ 12,50 | serve 1 pessoa(s) | 200g",
                     "#1 | Mesa 4 | AGUARDANDO | 1 item(ns) | Total R$ 12,50");
+        }
+
+        @Test
+        @DisplayName("avisa quando falta o arquivo de configuração do banco")
+        void avisaSemConfiguracao() throws Exception {
+            List<Path> arquivos = new ArrayList<>();
+            for (URL recurso : Collections.list(Main.class.getClassLoader().getResources("db.properties"))) {
+                arquivos.add(Path.of(recurso.toURI()));
+            }
+
+            for (Path arquivo : arquivos) Files.move(arquivo, arquivo.resolveSibling("db.properties.oculto"));
+            try {
+                String saida = executar("0");
+
+                assertSaidaContem(saida, "Erro na configuração: Arquivo de configuração não encontrado: /db.properties");
+                assertFalse(saida.contains("Desk Order"));
+            } finally {
+                for (Path arquivo : arquivos) Files.move(arquivo.resolveSibling("db.properties.oculto"), arquivo);
+            }
         }
     }
 

@@ -1,9 +1,10 @@
 package dev.marcelinoteixeira.repository;
 
 import dev.marcelinoteixeira.entities.Bebida;
-import dev.marcelinoteixeira.entities.BebidaRecipiente;
 import dev.marcelinoteixeira.entities.Comida;
 import dev.marcelinoteixeira.entities.ItemCardapio;
+import dev.marcelinoteixeira.enums.BebidaRecipiente;
+import dev.marcelinoteixeira.exception.PersistenciaException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

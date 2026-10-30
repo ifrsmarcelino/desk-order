@@ -42,8 +42,11 @@ O código está organizado em pacotes com responsabilidades separadas:
 - `entities`: classes que representam os dados do sistema.
 - `repository`: classes responsáveis pelo acesso aos dados no banco (JDBC).
 - `database`: conexão com o PostgreSQL (Factory) e criação das tabelas.
-- `service`: classes que concentram as operações do sistema, recebendo e devolvendo DTOs.
+- `enums`: valores fixos usados em todas as camadas (status do pedido, status do item e recipiente da bebida).
+- `exception`: exceções do sistema: regra de negócio recusada, erro de acesso ao banco e erro na configuração.
+- `service`: classes que concentram as operações e as regras do sistema, recebendo e devolvendo DTOs.
 - `dto`: records com os dados que entram e saem dos services.
+- `facade`: porta de entrada única do sistema (padrão Facade), que monta repositórios e services e é a única classe usada pela interface.
 - `view`: menu de interação com o usuário pelo terminal.
 
 ## Como executar

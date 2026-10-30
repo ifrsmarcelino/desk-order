@@ -1,4 +1,4 @@
-package dev.marcelinoteixeira.repository;
+package dev.marcelinoteixeira.exception;
 
 import java.sql.SQLException;
 

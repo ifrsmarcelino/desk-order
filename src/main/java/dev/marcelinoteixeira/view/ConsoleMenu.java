@@ -6,19 +6,19 @@ import dev.marcelinoteixeira.dto.NovaComidaDTO;
 import dev.marcelinoteixeira.dto.NovoPedidoDTO;
 import dev.marcelinoteixeira.dto.PedidoDetalheDTO;
 import dev.marcelinoteixeira.dto.PedidoResumoDTO;
-import dev.marcelinoteixeira.entities.BebidaRecipiente;
-import dev.marcelinoteixeira.entities.PedidoItemStatus;
-import dev.marcelinoteixeira.entities.PedidoStatus;
-import dev.marcelinoteixeira.repository.PersistenciaException;
-import dev.marcelinoteixeira.service.CardapioService;
-import dev.marcelinoteixeira.service.FiltroPedido;
-import dev.marcelinoteixeira.service.PedidoService;
+import dev.marcelinoteixeira.enums.BebidaRecipiente;
+import dev.marcelinoteixeira.enums.PedidoItemStatus;
+import dev.marcelinoteixeira.enums.PedidoStatus;
+import dev.marcelinoteixeira.exception.PersistenciaException;
+import dev.marcelinoteixeira.exception.RegraNegocioException;
+import dev.marcelinoteixeira.facade.DeskOrderFacade;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Scanner;
 
@@ -29,18 +29,15 @@ public class ConsoleMenu {
     private static final DateTimeFormatter FORMATO_DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final Scanner scanner = new Scanner(System.in);
-    private final CardapioService cardapioService;
-    private final PedidoService pedidoService;
+    private final DeskOrderFacade facade;
 
     /**
-     * Cria o menu de console com os services necessários para executar as ações.
+     * Cria o menu de console que executa as ações pela facade do sistema.
      *
-     * @param cardapioService service das operações do cardápio.
-     * @param pedidoService service das operações dos pedidos.
+     * @param facade porta de entrada das operações do cardápio e dos pedidos.
      */
-    public ConsoleMenu(CardapioService cardapioService, PedidoService pedidoService) {
-        this.cardapioService = cardapioService;
-        this.pedidoService = pedidoService;
+    public ConsoleMenu(DeskOrderFacade facade) {
+        this.facade = Objects.requireNonNull(facade, "A facade não pode ser nula");
     }
 
     /**
@@ -136,7 +133,7 @@ public class ConsoleMenu {
     }
 
     /**
-     * Lê os dados de uma comida pelo terminal e solicita seu cadastro ao service.
+     * Lê os dados de uma comida pelo terminal e solicita seu cadastro à facade.
      */
     private void adicionarComida() {
         try {
@@ -146,15 +143,15 @@ public class ConsoleMenu {
             int serve = lerInteiro("Serve quantas pessoas: ");
             int peso = lerInteiro("Peso em gramas: ");
 
-            int id = cardapioService.cadastrarComida(new NovaComidaDTO(nome, preco, serve, peso));
+            int id = facade.cadastrarComida(new NovaComidaDTO(nome, preco, serve, peso));
             pausar("Comida cadastrada com ID " + id + ".");
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (IllegalArgumentException | RegraNegocioException e) {
             pausar("Erro: " + e.getMessage());
         }
     }
 
     /**
-     * Lê os dados de uma bebida pelo terminal e solicita seu cadastro ao service.
+     * Lê os dados de uma bebida pelo terminal e solicita seu cadastro à facade.
      */
     private void adicionarBebida() {
         try {
@@ -164,9 +161,9 @@ public class ConsoleMenu {
             int volume = lerInteiro("Volume em ml: ");
             BebidaRecipiente recipiente = escolherEnum(BebidaRecipiente.class, "Recipiente");
 
-            int id = cardapioService.cadastrarBebida(new NovaBebidaDTO(nome, preco, volume, recipiente));
+            int id = facade.cadastrarBebida(new NovaBebidaDTO(nome, preco, volume, recipiente));
             pausar("Bebida cadastrada com ID " + id + ".");
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (IllegalArgumentException | RegraNegocioException e) {
             pausar("Erro: " + e.getMessage());
         }
     }
@@ -182,7 +179,7 @@ public class ConsoleMenu {
 
         try {
             int id = lerInteiro("ID do item para alterar: ");
-            Optional<ItemCardapioDTO> encontrado = cardapioService.buscarItem(id);
+            Optional<ItemCardapioDTO> encontrado = facade.buscarItem(id);
 
             if (encontrado.isEmpty()) {
                 pausar("Item não encontrado.");
@@ -196,15 +193,15 @@ public class ConsoleMenu {
             if (encontrado.get().tipo() == ItemCardapioDTO.Tipo.COMIDA) {
                 int serve = lerInteiro("Serve quantas pessoas: ");
                 int peso = lerInteiro("Peso em gramas: ");
-                atualizado = cardapioService.atualizarComida(id, new NovaComidaDTO(nome, preco, serve, peso));
+                atualizado = facade.atualizarComida(id, new NovaComidaDTO(nome, preco, serve, peso));
             } else {
                 int volume = lerInteiro("Volume em ml: ");
                 BebidaRecipiente recipiente = escolherEnum(BebidaRecipiente.class, "Recipiente");
-                atualizado = cardapioService.atualizarBebida(id, new NovaBebidaDTO(nome, preco, volume, recipiente));
+                atualizado = facade.atualizarBebida(id, new NovaBebidaDTO(nome, preco, volume, recipiente));
             }
 
             pausar(atualizado ? "Item atualizado." : "Não foi possível atualizar o item.");
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (IllegalArgumentException | RegraNegocioException e) {
             pausar("Erro: " + e.getMessage());
         }
     }
@@ -219,12 +216,12 @@ public class ConsoleMenu {
         }
 
         int id = lerInteiro("ID do item para remover: ");
-        boolean removido = cardapioService.removerItem(id);
+        boolean removido = facade.removerItem(id);
         pausar(removido ? "Item removido." : "Item não encontrado.");
     }
 
     /**
-     * Lê os dados necessários para criar um pedido e solicita sua abertura ao service.
+     * Lê os dados necessários para criar um pedido e solicita sua abertura à facade.
      */
     private void abrirPedido() {
         if (!listarCardapio(false)) {
@@ -235,9 +232,9 @@ public class ConsoleMenu {
         try {
             int mesa = lerInteiro("Número da mesa: ");
             List<Integer> itemIds = lerIdsItens();
-            int id = pedidoService.abrirPedido(new NovoPedidoDTO(mesa, itemIds));
+            int id = facade.abrirPedido(new NovoPedidoDTO(mesa, itemIds));
             pausar("Pedido aberto com ID " + id + ".");
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (IllegalArgumentException | RegraNegocioException e) {
             pausar("Erro: " + e.getMessage());
         }
     }
@@ -259,9 +256,9 @@ public class ConsoleMenu {
         try {
             int pedidoId = lerInteiro("ID do pedido: ");
             List<Integer> itemIds = lerIdsItens();
-            boolean atualizado = pedidoService.adicionarItens(pedidoId, itemIds.toArray(Integer[]::new));
+            boolean atualizado = facade.adicionarItens(pedidoId, itemIds.toArray(Integer[]::new));
             pausar(atualizado ? "Itens adicionados ao pedido." : "Pedido não encontrado.");
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (IllegalArgumentException | RegraNegocioException e) {
             pausar("Erro: " + e.getMessage());
         }
     }
@@ -277,7 +274,7 @@ public class ConsoleMenu {
 
         int pedidoId = lerInteiro("ID do pedido: ");
         PedidoStatus status = escolherEnum(PedidoStatus.class, "Novo status do pedido");
-        boolean atualizado = pedidoService.atualizarStatusPedido(pedidoId, status);
+        boolean atualizado = facade.atualizarStatusPedido(pedidoId, status);
         pausar(atualizado ? "Status do pedido atualizado." : "Pedido não encontrado.");
     }
 
@@ -287,7 +284,7 @@ public class ConsoleMenu {
      */
     private void alterarStatusItemPedido() {
         int pedidoId = lerInteiro("ID do pedido: ");
-        Optional<PedidoDetalheDTO> pedido = pedidoService.buscarPedido(pedidoId);
+        Optional<PedidoDetalheDTO> pedido = facade.buscarPedido(pedidoId);
 
         if (pedido.isEmpty()) {
             pausar("Pedido não encontrado.");
@@ -298,7 +295,7 @@ public class ConsoleMenu {
         try {
             int itemNumero = lerInteiro("Número do item no pedido: ");
             PedidoItemStatus status = escolherEnum(PedidoItemStatus.class, "Novo status do item");
-            Optional<PedidoStatus> statusPedido = pedidoService.atualizarStatusItem(pedidoId, itemNumero, status);
+            Optional<PedidoStatus> statusPedido = facade.atualizarStatusItem(pedidoId, itemNumero, status);
 
             if (statusPedido.isEmpty()) {
                 pausar("Item não encontrado no pedido.");
@@ -309,7 +306,7 @@ public class ConsoleMenu {
             } else {
                 pausar("Status do item atualizado.");
             }
-        } catch (IllegalStateException e) {
+        } catch (RegraNegocioException e) {
             pausar("Erro: " + e.getMessage());
         }
     }
@@ -319,7 +316,7 @@ public class ConsoleMenu {
      */
     private void detalharPedido() {
         int pedidoId = lerInteiro("ID do pedido: ");
-        Optional<PedidoDetalheDTO> pedido = pedidoService.buscarPedido(pedidoId);
+        Optional<PedidoDetalheDTO> pedido = facade.buscarPedido(pedidoId);
 
         if (pedido.isEmpty()) {
             pausar("Pedido não encontrado.");
@@ -340,7 +337,7 @@ public class ConsoleMenu {
         }
 
         int id = lerInteiro("ID do pedido para remover: ");
-        boolean removido = pedidoService.removerPedido(id);
+        boolean removido = facade.removerPedido(id);
         pausar(removido ? "Pedido removido." : "Pedido não encontrado.");
     }
 
@@ -359,14 +356,14 @@ public class ConsoleMenu {
             return;
         }
 
-        FiltroPedido filtro = switch (opcao) {
-            case 1 -> FiltroPedido.daMesa(lerInteiro("Número da mesa: "));
-            case 2 -> FiltroPedido.comStatus(escolherEnum(PedidoStatus.class, "Status"));
-            default -> FiltroPedido.emAberto();
+        List<PedidoResumoDTO> pedidos = switch (opcao) {
+            case 1 -> facade.listarPedidosDaMesa(lerInteiro("Número da mesa: "));
+            case 2 -> facade.listarPedidosComStatus(escolherEnum(PedidoStatus.class, "Status"));
+            default -> facade.listarPedidosEmAberto();
         };
 
         mostrarCabecalho("Pedidos Encontrados");
-        imprimirResumos(pedidoService.listarPedidos(filtro), "Nenhum pedido encontrado.");
+        imprimirResumos(pedidos, "Nenhum pedido encontrado.");
         pausar(null);
     }
 
@@ -377,7 +374,7 @@ public class ConsoleMenu {
      * @return {@code true} se existem itens cadastrados; {@code false} se a lista está vazia.
      */
     private boolean listarCardapio(boolean pausarDepois) {
-        List<ItemCardapioDTO> itens = cardapioService.listarItens();
+        List<ItemCardapioDTO> itens = facade.listarItens();
         mostrarCabecalho("Itens do Cardápio");
 
         if (itens.isEmpty()) {
@@ -399,7 +396,7 @@ public class ConsoleMenu {
      */
     private boolean listarPedidos(boolean pausarDepois) {
         mostrarCabecalho("Pedidos");
-        boolean temPedidos = imprimirResumos(pedidoService.listarPedidos(), "Nenhum pedido cadastrado.");
+        boolean temPedidos = imprimirResumos(facade.listarPedidos(), "Nenhum pedido cadastrado.");
         if (pausarDepois) pausar(null);
         return temPedidos;
     }

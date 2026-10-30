@@ -1,4 +1,4 @@
-package dev.marcelinoteixeira.entities;
+package dev.marcelinoteixeira.enums;
 
 /**
  * Representa os possíveis estados de preparo de um item de pedido.

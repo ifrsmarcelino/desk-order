@@ -1,6 +1,6 @@
 package dev.marcelinoteixeira.dto;
 
-import dev.marcelinoteixeira.entities.PedidoItemStatus;
+import dev.marcelinoteixeira.enums.PedidoItemStatus;
 
 import java.util.Objects;
 

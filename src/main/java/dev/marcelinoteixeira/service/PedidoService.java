@@ -6,8 +6,9 @@ import dev.marcelinoteixeira.dto.PedidoItemDTO;
 import dev.marcelinoteixeira.dto.PedidoResumoDTO;
 import dev.marcelinoteixeira.entities.ItemCardapio;
 import dev.marcelinoteixeira.entities.Pedido;
-import dev.marcelinoteixeira.entities.PedidoItemStatus;
-import dev.marcelinoteixeira.entities.PedidoStatus;
+import dev.marcelinoteixeira.enums.PedidoItemStatus;
+import dev.marcelinoteixeira.enums.PedidoStatus;
+import dev.marcelinoteixeira.exception.RegraNegocioException;
 import dev.marcelinoteixeira.repository.ItemCardapioRepository;
 import dev.marcelinoteixeira.repository.PedidoRepository;
 
@@ -19,10 +20,14 @@ import java.util.stream.IntStream;
 /**
  * Service com as operações dos pedidos.
  * Recebe e devolve DTOs, convertendo entre eles e as entidades.
- * Também aplica as regras do pedido: um pedido encerrado ou cancelado não aceita novos itens
- * nem mudanças no status dos itens, e o pedido é fechado sozinho quando todos os itens saem da cozinha.
+ * Também aplica as regras do pedido: só entram itens que estão no cardápio, até o limite de
+ * {@value #MAX_ITENS} por pedido; um pedido encerrado ou cancelado não aceita novos itens nem
+ * mudanças no status dos itens; e o pedido é fechado sozinho quando todos os itens saem da cozinha.
  */
 public class PedidoService {
+    /** Quantidade máxima de itens em um pedido. */
+    public static final int MAX_ITENS = 20;
+
     private final PedidoRepository pedidoRepository;
     private final ItemCardapioRepository itemCardapioRepository;
 
@@ -42,10 +47,14 @@ public class PedidoService {
      *
      * @param dados mesa e itens do pedido.
      * @return identificador gerado para o pedido.
+     * @throws RegraNegocioException se algum item não está no cardápio ou se passa do limite de itens.
      */
     public int abrirPedido(NovoPedidoDTO dados) {
+        List<ItemCardapio> itens = buscarItensCardapio(dados.itemIds());
+        verificarLimite(itens.size());
+
         Pedido.Builder builder = new Pedido.Builder().paraMesa(dados.numeroMesa());
-        buscarItensCardapio(dados.itemIds()).forEach(builder::adicionarItem);
+        itens.forEach(builder::adicionarItem);
         return pedidoRepository.salvar(builder.build());
     }
 
@@ -55,7 +64,7 @@ public class PedidoService {
      * @param pedidoId identificador do pedido.
      * @param itemIds identificadores dos itens do cardápio, podendo repetir o mesmo item.
      * @return {@code true} se os itens foram adicionados; {@code false} se o pedido não existe.
-     * @throws IllegalStateException se o pedido está encerrado ou cancelado.
+     * @throws RegraNegocioException se o pedido está fechado, se algum item não está no cardápio ou se passa do limite de itens.
      */
     public boolean adicionarItens(int pedidoId, Integer... itemIds) {
         if (itemIds.length == 0) throw new IllegalArgumentException("Informe pelo menos um item para adicionar ao pedido");
@@ -65,7 +74,10 @@ public class PedidoService {
 
         Pedido pedido = encontrado.get();
         verificarAberto(pedido, "não aceita novos itens");
-        buscarItensCardapio(List.of(itemIds)).forEach(pedido::adicionarItem);
+        List<ItemCardapio> itens = buscarItensCardapio(List.of(itemIds));
+        verificarLimite(pedido.getItens().size() + itens.size());
+
+        itens.forEach(pedido::adicionarItem);
         return pedidoRepository.atualizar(pedido);
     }
 
@@ -93,7 +105,7 @@ public class PedidoService {
      * @param numeroItem posição do item no pedido, começando em 1.
      * @param status novo status do item.
      * @return status do pedido depois da alteração, ou {@link Optional#empty()} se o pedido ou o item não existe.
-     * @throws IllegalStateException se o pedido está encerrado ou cancelado.
+     * @throws RegraNegocioException se o pedido está encerrado ou cancelado.
      */
     public Optional<PedidoStatus> atualizarStatusItem(int pedidoId, int numeroItem, PedidoItemStatus status) {
         Optional<Pedido> encontrado = pedidoRepository.buscarPorId(pedidoId);
@@ -166,11 +178,11 @@ public class PedidoService {
      *
      * @param pedido pedido que será alterado.
      * @param acao o que o pedido fechado não permite, para compor a mensagem de erro.
-     * @throws IllegalStateException se o pedido está fechado.
+     * @throws RegraNegocioException se o pedido está fechado.
      */
     private static void verificarAberto(Pedido pedido, String acao) {
         if (estaFechado(pedido.getStatus())) {
-            throw new IllegalStateException("O pedido está " + pedido.getStatus().name().toLowerCase() + " e " + acao);
+            throw new RegraNegocioException("O pedido está " + pedido.getStatus().name().toLowerCase() + " e " + acao);
         }
     }
 
@@ -194,16 +206,40 @@ public class PedidoService {
     }
 
     /**
+     * Garante que o pedido não passa do limite de itens.
+     *
+     * @param quantidade quantidade de itens que o pedido terá.
+     * @throws RegraNegocioException se a quantidade passa de {@value #MAX_ITENS}.
+     */
+    private static void verificarLimite(int quantidade) {
+        if (quantidade > MAX_ITENS) throw new RegraNegocioException("O pedido atingiu o limite de itens (" + MAX_ITENS + ")");
+    }
+
+    /**
      * Busca os itens do cardápio a partir dos identificadores informados.
      *
      * @param itemIds identificadores dos itens do cardápio.
      * @return itens do cardápio, na mesma ordem dos identificadores.
+     * @throws RegraNegocioException se algum item não existe ou já saiu do cardápio.
      */
     private List<ItemCardapio> buscarItensCardapio(List<Integer> itemIds) {
         return itemIds.stream()
-            .map(id -> itemCardapioRepository.buscarPorId(id)
-                .orElseThrow(() -> new IllegalArgumentException("Item de cardápio não encontrado: " + id)))
+            .map(this::buscarItemNoCardapio)
             .toList();
+    }
+
+    /**
+     * Busca um item que pode entrar em um pedido.
+     *
+     * @param id identificador do item do cardápio.
+     * @return item encontrado.
+     * @throws RegraNegocioException se o item não existe ou já saiu do cardápio.
+     */
+    private ItemCardapio buscarItemNoCardapio(int id) {
+        ItemCardapio item = itemCardapioRepository.buscarPorId(id)
+            .orElseThrow(() -> new RegraNegocioException("Item de cardápio não encontrado: " + id));
+        if (!item.isAtivo()) throw new RegraNegocioException("O item não está mais no cardápio: " + item.getNome());
+        return item;
     }
 
     /**

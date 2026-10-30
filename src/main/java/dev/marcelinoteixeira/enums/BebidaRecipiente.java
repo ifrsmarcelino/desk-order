@@ -1,4 +1,4 @@
-package dev.marcelinoteixeira.entities;
+package dev.marcelinoteixeira.enums;
 
 /**
  * Representa os tipos de recipiente aceitos para uma bebida do cardápio.

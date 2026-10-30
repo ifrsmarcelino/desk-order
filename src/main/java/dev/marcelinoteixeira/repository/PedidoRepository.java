@@ -1,8 +1,9 @@
 package dev.marcelinoteixeira.repository;
 
 import dev.marcelinoteixeira.entities.Pedido;
-import dev.marcelinoteixeira.entities.PedidoItemStatus;
-import dev.marcelinoteixeira.entities.PedidoStatus;
+import dev.marcelinoteixeira.enums.PedidoItemStatus;
+import dev.marcelinoteixeira.enums.PedidoStatus;
+import dev.marcelinoteixeira.exception.PersistenciaException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

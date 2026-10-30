@@ -1,6 +1,7 @@
 package dev.marcelinoteixeira.repository;
 
 import dev.marcelinoteixeira.entities.Identificavel;
+import dev.marcelinoteixeira.exception.PersistenciaException;
 
 import java.util.List;
 import java.util.Optional;

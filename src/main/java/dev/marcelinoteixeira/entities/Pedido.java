@@ -1,5 +1,8 @@
 package dev.marcelinoteixeira.entities;
 
+import dev.marcelinoteixeira.enums.PedidoItemStatus;
+import dev.marcelinoteixeira.enums.PedidoStatus;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,9 +14,6 @@ import java.util.Objects;
  * Pedidos são criados apenas pelo {@link Builder}.
  */
 public class Pedido implements Identificavel {
-    /** Quantidade máxima de itens em um pedido. */
-    public static final int MAX_ITENS = 20;
-
     private Integer id;
     private int numeroMesa;
     private PedidoStatus status;
@@ -37,7 +37,7 @@ public class Pedido implements Identificavel {
             } else {
                 Item item = new Item(dados.itemCardapio(), dados.precoEmCentavos(), dados.status());
                 item.setId(dados.id());
-                incluir(item);
+                itens.add(item);
             }
         }
 
@@ -123,26 +123,14 @@ public class Pedido implements Identificavel {
     /**
      * Adiciona ao pedido um novo item do cardápio, usando o preço atual do cardápio.
      *
-     * @param itemCardapio item do cardápio, que precisa estar ativo.
+     * @param itemCardapio item do cardápio.
      * @return item criado no pedido.
      */
     public Item adicionarItem(ItemCardapio itemCardapio) {
         Objects.requireNonNull(itemCardapio, "O item não pode ser nulo");
-        if (!itemCardapio.isAtivo()) throw new IllegalArgumentException("O item não está mais no cardápio: " + itemCardapio.getNome());
-
         Item item = new Item(itemCardapio, itemCardapio.getPreco(), PedidoItemStatus.AGUARDANDO);
-        incluir(item);
-        return item;
-    }
-
-    /**
-     * Inclui um item na lista respeitando o limite máximo do pedido.
-     *
-     * @param item item que será incluído.
-     */
-    private void incluir(Item item) {
-        if (itens.size() >= MAX_ITENS) throw new IllegalArgumentException("O pedido atingiu o limite de itens (" + MAX_ITENS + ")");
         itens.add(item);
+        return item;
     }
 
     /**
@@ -303,7 +291,7 @@ public class Pedido implements Identificavel {
         /**
          * Adiciona um novo item do cardápio ao pedido, com o preço atual do cardápio.
          *
-         * @param itemCardapio item do cardápio, que precisa estar ativo.
+         * @param itemCardapio item do cardápio.
          * @return este builder.
          */
         public Builder adicionarItem(ItemCardapio itemCardapio) {

@@ -1,6 +1,6 @@
 package dev.marcelinoteixeira.dto;
 
-import dev.marcelinoteixeira.entities.BebidaRecipiente;
+import dev.marcelinoteixeira.enums.BebidaRecipiente;
 
 import java.util.Objects;
 

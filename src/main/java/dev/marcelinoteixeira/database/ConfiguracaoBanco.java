@@ -1,9 +1,10 @@
 package dev.marcelinoteixeira.database;
 
+import dev.marcelinoteixeira.exception.ConfiguracaoException;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
@@ -21,10 +22,11 @@ public record ConfiguracaoBanco(String url, String usuario, String senha) {
      * Lê a configuração do arquivo {@code db.properties} do classpath.
      *
      * @return configuração lida do arquivo.
+     * @throws ConfiguracaoException se o arquivo não existe, não pode ser lido ou não define uma propriedade obrigatória.
      */
     public static ConfiguracaoBanco carregar() {
         try (InputStream entrada = ConfiguracaoBanco.class.getResourceAsStream(ARQUIVO)) {
-            if (entrada == null) throw new IllegalStateException("Arquivo de configuração não encontrado: " + ARQUIVO);
+            if (entrada == null) throw new ConfiguracaoException("Arquivo de configuração não encontrado: " + ARQUIVO);
 
             Properties propriedades = new Properties();
             propriedades.load(new InputStreamReader(entrada, StandardCharsets.UTF_8));
@@ -33,7 +35,7 @@ public record ConfiguracaoBanco(String url, String usuario, String senha) {
                     obrigatoria(propriedades, "db.usuario"),
                     obrigatoria(propriedades, "db.senha"));
         } catch (IOException e) {
-            throw new UncheckedIOException("Não foi possível ler " + ARQUIVO, e);
+            throw new ConfiguracaoException("Não foi possível ler " + ARQUIVO, e);
         }
     }
 
@@ -46,7 +48,7 @@ public record ConfiguracaoBanco(String url, String usuario, String senha) {
      */
     private static String obrigatoria(Properties propriedades, String chave) {
         String valor = propriedades.getProperty(chave);
-        if (valor == null || valor.isBlank()) throw new IllegalStateException("Propriedade não definida em " + ARQUIVO + ": " + chave);
+        if (valor == null || valor.isBlank()) throw new ConfiguracaoException("Propriedade não definida em " + ARQUIVO + ": " + chave);
         return valor.trim();
     }
 }
