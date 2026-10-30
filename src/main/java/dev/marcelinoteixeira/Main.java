@@ -1,13 +1,13 @@
 package dev.marcelinoteixeira;
 
-import dev.marcelinoteixeira.controller.CardapioController;
-import dev.marcelinoteixeira.controller.PedidoController;
 import dev.marcelinoteixeira.database.DatabaseConnection;
 import dev.marcelinoteixeira.database.DatabaseConnectionFactory;
 import dev.marcelinoteixeira.database.DatabaseOptions;
 import dev.marcelinoteixeira.database.InicializadorBanco;
 import dev.marcelinoteixeira.repository.ItemCardapioRepository;
 import dev.marcelinoteixeira.repository.PedidoRepository;
+import dev.marcelinoteixeira.service.CardapioService;
+import dev.marcelinoteixeira.service.PedidoService;
 import dev.marcelinoteixeira.view.ConsoleMenu;
 
 import java.sql.Connection;
@@ -24,7 +24,7 @@ public class Main {
 
     /**
      * Ponto de entrada da aplicação. Conecta ao banco, cria as tabelas que faltam,
-     * monta repositórios e controllers e inicializa o menu de console.
+     * monta repositórios e services e inicializa o menu de console.
      *
      * @param args argumentos de linha de comando, não utilizados pela aplicação.
      */
@@ -36,10 +36,10 @@ public class Main {
 
             ItemCardapioRepository itemCardapioRepository = new ItemCardapioRepository(conexao);
             PedidoRepository pedidoRepository = new PedidoRepository(conexao);
-            CardapioController cardapioController = new CardapioController(itemCardapioRepository);
-            PedidoController pedidoController = new PedidoController(pedidoRepository, itemCardapioRepository);
+            CardapioService cardapioService = new CardapioService(itemCardapioRepository);
+            PedidoService pedidoService = new PedidoService(pedidoRepository, itemCardapioRepository);
 
-            new ConsoleMenu(cardapioController, pedidoController).executar();
+            new ConsoleMenu(cardapioService, pedidoService).executar();
         } catch (ClassNotFoundException e) {
             System.err.println("Driver do PostgreSQL não encontrado: " + e.getMessage());
         } catch (SQLException e) {

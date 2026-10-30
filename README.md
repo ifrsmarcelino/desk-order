@@ -24,11 +24,14 @@ O sistema manipula os seguintes dados principais:
 - Alterar dados de um item do cardápio.
 - Remover itens do cardápio (o item sai do cardápio, mas continua nos pedidos já feitos).
 - Abrir um novo pedido.
-- Adicionar itens a um pedido já existente.
+- Adicionar um ou mais itens a um pedido já existente.
 - Listar pedidos cadastrados.
+- Filtrar os pedidos por mesa, por status ou pelos que estão em aberto.
 - Visualizar os detalhes de um pedido.
 - Alterar o status geral de um pedido.
 - Alterar o status de preparo de um item específico do pedido.
+- Bloquear novos itens e mudanças nos itens de pedidos encerrados ou cancelados.
+- Fechar o pedido automaticamente quando todos os itens saírem da cozinha: cancelado, se todos os itens foram cancelados, ou encerrado, se algum foi entregue.
 - Remover pedidos.
 - Calcular e exibir o valor total de cada pedido.
 
@@ -39,7 +42,8 @@ O código está organizado em pacotes com responsabilidades separadas:
 - `entities`: classes que representam os dados do sistema.
 - `repository`: classes responsáveis pelo acesso aos dados no banco (JDBC).
 - `database`: conexão com o PostgreSQL (Factory) e criação das tabelas.
-- `controller`: classes que concentram as operações do sistema.
+- `service`: classes que concentram as operações do sistema, recebendo e devolvendo DTOs.
+- `dto`: records com os dados que entram e saem dos services.
 - `view`: menu de interação com o usuário pelo terminal.
 
 ## Como executar

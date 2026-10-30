@@ -133,7 +133,7 @@ class DeskOrderE2ETest {
         @Test
         @DisplayName("recusa opções inexistentes e entradas que não são números")
         void recusaOpcoesInvalidas() {
-            String saida = executar("9", ENTER, "abc", "1", "7", ENTER, "x", "0", "2", "8", ENTER, "0", "0");
+            String saida = executar("9", ENTER, "abc", "1", "7", ENTER, "x", "0", "2", "9", ENTER, "0", "0");
 
             assertEquals(3, contar(saida, "Opção inválida."));
             assertEquals(2, contar(saida, "Informe um número inteiro válido."));
@@ -202,7 +202,7 @@ class DeskOrderE2ETest {
             assertSaidaContem(saida,
                     "O texto não pode ser vazio.",
                     "Informe um preço válido. Exemplo: 29,90.",
-                    "Erro: O valor deve ser positivo",
+                    "Erro: A quantidade de pessoas servidas deve ser positiva",
                     "Opção inválida. Tente novamente.",
                     "Bebida cadastrada com ID 11.");
             assertEquals(2, contar(saida, "Informe um valor positivo."));
@@ -355,7 +355,7 @@ class DeskOrderE2ETest {
             entradas.addAll(Collections.nCopies(21, "1"));
             entradas.addAll(List.of("0", ENTER, "3", "5"));
             entradas.addAll(Collections.nCopies(20, "1"));
-            entradas.addAll(List.of("0", ENTER, "4", "1", "2", ENTER, "0", "0"));
+            entradas.addAll(List.of("0", ENTER, "4", "1", "2", "0", ENTER, "0", "0"));
 
             String saida = executar(entradas);
 
@@ -365,25 +365,28 @@ class DeskOrderE2ETest {
         }
 
         @Test
-        @DisplayName("adiciona item a um pedido e recusa pedido ou item inexistente e item removido")
-        void adicionaItem() throws SQLException {
+        @DisplayName("adiciona vários itens a um pedido e recusa pedido inexistente, lista vazia e item inexistente ou removido")
+        void adicionaItens() throws SQLException {
             abrirPedido(5, 1);
 
             String saida = executar("1", "5", "6", ENTER, "0",
                     "2",
-                    "4", "1", "2", ENTER,
-                    "4", "99", "2", ENTER,
-                    "4", "1", "99", ENTER,
-                    "4", "1", "6", ENTER,
+                    "4", "1", "2", "8", "0", ENTER,
+                    "4", "99", "2", "0", ENTER,
+                    "4", "1", "0", ENTER,
+                    "4", "1", "3", "99", "0", ENTER,
+                    "4", "1", "3", "6", "0", ENTER,
                     "1", ENTER,
                     "0", "0");
 
             assertSaidaContem(saida,
-                    "Item adicionado ao pedido.",
+                    "Itens adicionados ao pedido.",
+                    "Pedido não encontrado.",
+                    "Erro: Informe pelo menos um item para adicionar ao pedido",
+                    "Erro: Item de cardápio não encontrado: 99",
                     "Erro: O item não está mais no cardápio: Refrigerante",
-                    "#1 | Mesa 5 | AGUARDANDO | 2 item(ns) | Total R$ 88,80");
-            assertEquals(2, contar(saida, "Pedido ou item não encontrado."));
-            assertEquals(List.of("1 | 2890", "2 | 5990"), consultarLinhas(
+                    "#1 | Mesa 5 | AGUARDANDO | 3 item(ns) | Total R$ 93,30");
+            assertEquals(List.of("1 | 2890", "2 | 5990", "8 | 450"), consultarLinhas(
                     "SELECT item_cardapio_id, preco_centavos FROM tb_pedido_item WHERE pedido_id = 1 ORDER BY id"));
         }
 
@@ -441,7 +444,7 @@ class DeskOrderE2ETest {
             abrirPedido(5, 1);
 
             String saida = executar("1", "4", "1", "X-Burguer", "30", "1", "350", ENTER, "1", ENTER, "0",
-                    "2", "4", "1", "1", ENTER, "2", "1", ENTER, "0", "0");
+                    "2", "4", "1", "1", "0", ENTER, "2", "1", ENTER, "0", "0");
 
             assertSaidaContem(saida,
                     "#1 | Comida | X-Burguer | R$ 30,00",
@@ -487,6 +490,140 @@ class DeskOrderE2ETest {
 
             assertEquals(4, contar(saida, "Nenhum pedido cadastrado.\nPressione Enter"));
             assertEquals(2, contar(saida, "Pedido não encontrado."));
+        }
+    }
+
+    @Nested
+    @DisplayName("Regras do pedido")
+    class RegrasDoPedido {
+        @ParameterizedTest(name = "pedido {1}")
+        @CsvSource({"3, ENCERRADO, encerrado", "4, CANCELADO, cancelado"})
+        @DisplayName("pedido fechado não aceita itens nem mudança no status dos itens")
+        void bloqueiaPedidoFechado(String opcao, String status, String descricao) throws SQLException {
+            abrirPedido(5, 1, 6);
+
+            String saida = executar("2", "5", "1", opcao, ENTER, "4", "1", "2", "0", ENTER, "6", "1", "1", "2", ENTER, "0", "0");
+
+            assertSaidaContem(saida,
+                    "Erro: O pedido está " + descricao + " e não aceita novos itens",
+                    "Erro: O pedido está " + descricao + " e não permite alterar os itens");
+            assertEquals(status, consultarLinha("SELECT status FROM tb_pedido WHERE id = 1"));
+            assertEquals(List.of("AGUARDANDO", "AGUARDANDO"),
+                    consultarLinhas("SELECT status FROM tb_pedido_item WHERE pedido_id = 1 ORDER BY id"));
+        }
+
+        @Test
+        @DisplayName("pedido reaberto volta a aceitar itens")
+        void aceitaItensDepoisDeReabrir() throws SQLException {
+            abrirPedido(5, 1);
+
+            String saida = executar("2", "5", "1", "3", ENTER, "5", "1", "2", ENTER, "4", "1", "2", "0", ENTER, "0", "0");
+
+            assertSaidaContem(saida, "Itens adicionados ao pedido.");
+            assertEquals(2, consultarInt("SELECT COUNT(*) FROM tb_pedido_item WHERE pedido_id = 1"));
+        }
+
+        @Test
+        @DisplayName("encerra o pedido quando todos os itens são entregues ou cancelados")
+        void encerraQuandoTodosOsItensSaem() throws SQLException {
+            abrirPedido(5, 1, 6, 6);
+
+            String parcial = executar("2", "6", "1", "1", "4", ENTER, "6", "1", "2", "5", ENTER, "0", "0");
+            assertEquals("AGUARDANDO", consultarLinha("SELECT status FROM tb_pedido WHERE id = 1"));
+            assertFalse(parcial.contains("o pedido foi encerrado"));
+
+            String saida = executar("2", "6", "1", "3", "4", ENTER, "1", ENTER, "0", "0");
+
+            assertSaidaContem(saida,
+                    "Status do item atualizado. Todos os itens foram entregues ou cancelados, e o pedido foi encerrado.",
+                    "#1 | Mesa 5 | ENCERRADO | 3 item(ns)");
+            assertEquals("ENCERRADO", consultarLinha("SELECT status FROM tb_pedido WHERE id = 1"));
+            assertEquals(List.of("ENTREGUE", "CANCELADO", "ENTREGUE"),
+                    consultarLinhas("SELECT status FROM tb_pedido_item WHERE pedido_id = 1 ORDER BY id"));
+        }
+
+        @Test
+        @DisplayName("cancela o pedido quando todos os itens são cancelados")
+        void cancelaQuandoTodosOsItensSaoCancelados() throws SQLException {
+            abrirPedido(5, 1, 6);
+
+            String saida = executar("2", "6", "1", "1", "5", ENTER, "6", "1", "2", "5", ENTER, "1", ENTER, "0", "0");
+
+            assertSaidaContem(saida,
+                    "Status do item atualizado. Todos os itens foram cancelados, e o pedido foi cancelado.",
+                    "#1 | Mesa 5 | CANCELADO | 2 item(ns)");
+            assertFalse(saida.contains("o pedido foi encerrado"));
+            assertEquals("CANCELADO", consultarLinha("SELECT status FROM tb_pedido WHERE id = 1"));
+            assertEquals(List.of("CANCELADO", "CANCELADO"),
+                    consultarLinhas("SELECT status FROM tb_pedido_item WHERE pedido_id = 1 ORDER BY id"));
+        }
+
+        @Test
+        @DisplayName("não encerra o pedido enquanto algum item não saiu da cozinha")
+        void naoEncerraComItemPendente() throws SQLException {
+            abrirPedido(5, 1, 6);
+
+            executar("2", "6", "1", "1", "4", ENTER, "6", "1", "2", "3", ENTER, "0", "0");
+
+            assertEquals("AGUARDANDO", consultarLinha("SELECT status FROM tb_pedido WHERE id = 1"));
+        }
+
+        @Test
+        @DisplayName("pedido encerrado sozinho pode ser reaberto, e continua reaberto nas próximas leituras")
+        void mantemPedidoReaberto() throws SQLException {
+            abrirPedido(5, 1);
+            executar("2", "6", "1", "1", "4", ENTER, "0", "0");
+
+            String saida = executar("2", "5", "1", "2", ENTER, "1", ENTER, "2", "1", ENTER, "0", "0");
+
+            assertSaidaContem(saida, "#1 | Mesa 5 | PROCESSANDO | 1 item(ns)", "Status: PROCESSANDO");
+            assertEquals("PROCESSANDO", consultarLinha("SELECT status FROM tb_pedido WHERE id = 1"));
+        }
+    }
+
+    @Nested
+    @DisplayName("Filtro de pedidos")
+    class FiltroDePedidos {
+        private static final String PEDIDO_1 = "#1 | Mesa 3 | AGUARDANDO";
+        private static final String PEDIDO_2 = "#2 | Mesa 1 | PROCESSANDO";
+        private static final String PEDIDO_3 = "#3 | Mesa 3 | ENCERRADO";
+
+        /**
+         * Abre três pedidos: mesa 3 aguardando, mesa 1 processando e mesa 3 encerrado.
+         */
+        @BeforeEach
+        void abrirPedidos() {
+            abrirPedido(3, 2);
+            abrirPedido(1, 1);
+            abrirPedido(3, 7);
+            executar("2", "5", "2", "2", ENTER, "5", "3", "3", ENTER, "0", "0");
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @CsvSource(delimiter = ';', value = {
+                "por mesa; 1,3;    true;  false; true",
+                "por status; 2,2;  false; true;  false",
+                "em aberto; 3;     true;  true;  false"})
+        @DisplayName("mostra só os pedidos aceitos pelo filtro")
+        void filtraPedidos(String nome, String escolhas, boolean mostra1, boolean mostra2, boolean mostra3) {
+            List<String> entradas = new ArrayList<>(List.of("2", "8"));
+            entradas.addAll(List.of(escolhas.split(",")));
+            entradas.addAll(List.of(ENTER, "0", "0"));
+
+            String saida = executar(entradas);
+
+            assertEquals(mostra1, saida.contains(PEDIDO_1), PEDIDO_1);
+            assertEquals(mostra2, saida.contains(PEDIDO_2), PEDIDO_2);
+            assertEquals(mostra3, saida.contains(PEDIDO_3), PEDIDO_3);
+        }
+
+        @Test
+        @DisplayName("avisa quando nenhum pedido atende ao filtro ou a opção é inválida")
+        void avisaFiltroSemResultado() {
+            String saida = executar("2", "8", "1", "9", ENTER, "8", "2", "4", ENTER, "8", "7", ENTER, "0", "0");
+
+            assertEquals(2, contar(saida, "Nenhum pedido encontrado."));
+            assertSaidaContem(saida, "Opção inválida.");
         }
     }
 
