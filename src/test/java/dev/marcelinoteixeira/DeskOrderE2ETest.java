@@ -640,6 +640,20 @@ class DeskOrderE2ETest {
         }
 
         @Test
+        @DisplayName("lista os pedidos em aberto agrupados pela mesa, do mais antigo para o mais novo")
+        void agrupaEmAbertoPelaMesa() {
+            abrirPedido(1, 6);
+            String quartoPedido = "#4 | Mesa 1 | AGUARDANDO";
+
+            String saida = executar("2", "8", "3", ENTER, "0", "0");
+
+            assertSaidaContem(saida, PEDIDO_2, quartoPedido, PEDIDO_1);
+            String encontrados = saida.substring(saida.indexOf("Pedidos Encontrados"));
+            assertTrue(encontrados.indexOf(PEDIDO_2) < encontrados.indexOf(quartoPedido)
+                    && encontrados.indexOf(quartoPedido) < encontrados.indexOf(PEDIDO_1), encontrados);
+        }
+
+        @Test
         @DisplayName("avisa quando nenhum pedido atende ao filtro ou a opção é inválida")
         void avisaFiltroSemResultado() {
             String saida = executar("2", "8", "1", "9", ENTER, "8", "2", "4", ENTER, "8", "7", ENTER, "0", "0");

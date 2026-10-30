@@ -47,7 +47,8 @@ O código está organizado em pacotes com responsabilidades separadas:
 - `service`: classes que concentram as operações e as regras do sistema, recebendo e devolvendo DTOs.
 - `dto`: records com os dados que entram e saem dos services.
 - `facade`: porta de entrada única do sistema (padrão Facade), que monta repositórios e services e é a única classe usada pela interface.
-- `view`: menu de interação com o usuário pelo terminal.
+- `view`: menu de interação com o usuário pelo terminal. O `ConsoleMenu` monta os menus, e o `Terminal` lê as respostas do usuário.
+- `view.comando`: uma classe por opção do menu (padrão Command). Cada `Menu` guarda os seus comandos num `Processador`, que executa o comando da opção escolhida. Os submenus também são comandos.
 
 ## Como executar
 
